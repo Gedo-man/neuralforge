@@ -8,9 +8,10 @@ import numpy as np
 
 try:
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from matplotlib.gridspec import GridSpec
+
     HAS_MPL = True
 except ImportError:
     HAS_MPL = False
@@ -18,13 +19,15 @@ except ImportError:
 
 def _require_matplotlib():
     if not HAS_MPL:
-        raise ImportError("matplotlib is required for visualization. "
-                          "Install with: pip install matplotlib")
+        raise ImportError(
+            "matplotlib is required for visualization. Install with: pip install matplotlib"
+        )
 
 
 # ---------------------------------------------------------------------------
 # 1. Training curves
 # ---------------------------------------------------------------------------
+
 
 def plot_training_curves(monitor_data, title="Training Dynamics", save_path=None):
     """Plot loss, gradient norm, weight norm, and update ratio from TrainingMonitor.
@@ -60,7 +63,7 @@ def plot_training_curves(monitor_data, title="Training Dynamics", save_path=None
     steps = monitor_data.get("step", list(range(len(panels[0]))))
     for ax, (key, label, color) in zip(axes, panels):
         data = monitor_data[key]
-        x = steps[:len(data)]
+        x = steps[: len(data)]
         ax.plot(x, data, color=color, linewidth=0.8)
         ax.set_ylabel(label, fontsize=10)
         ax.grid(True, alpha=0.3)
@@ -79,6 +82,7 @@ def plot_training_curves(monitor_data, title="Training Dynamics", save_path=None
 # ---------------------------------------------------------------------------
 # 2. Gradient flow bar chart
 # ---------------------------------------------------------------------------
+
 
 def plot_gradient_flow(model, title="Gradient Flow", save_path=None):
     """Bar chart of gradient norms per layer — instantly shows vanishing/exploding.
@@ -99,13 +103,13 @@ def plot_gradient_flow(model, title="Gradient Flow", save_path=None):
     colors = []
     for n in norms:
         if n < 1e-6:
-            colors.append("tab:red")       # vanishing
+            colors.append("tab:red")  # vanishing
         elif n > 1e3:
-            colors.append("tab:orange")    # exploding
+            colors.append("tab:orange")  # exploding
         else:
-            colors.append("tab:blue")      # healthy
+            colors.append("tab:blue")  # healthy
 
-    bars = ax.bar(range(len(norms)), norms, color=colors, edgecolor="black", linewidth=0.3)
+    ax.bar(range(len(norms)), norms, color=colors, edgecolor="black", linewidth=0.3)
     ax.set_xticks(range(len(names)))
     ax.set_xticklabels(names, rotation=45, ha="right", fontsize=7)
     ax.set_ylabel("Gradient Norm")
@@ -126,6 +130,7 @@ def plot_gradient_flow(model, title="Gradient Flow", save_path=None):
 # ---------------------------------------------------------------------------
 # 3. Weight distribution histograms
 # ---------------------------------------------------------------------------
+
 
 def plot_weight_distributions(model, title="Weight Distributions", save_path=None):
     """Histogram of parameter values per layer — shows initialization health.
@@ -156,9 +161,15 @@ def plot_weight_distributions(model, title="Weight Distributions", save_path=Non
         ax.set_title(name, fontsize=8)
         ax.axvline(x=0, color="red", linewidth=0.5)
         mean, std = float(np.mean(data)), float(np.std(data))
-        ax.text(0.02, 0.95, f"μ={mean:.3f}\nσ={std:.3f}",
-                transform=ax.transAxes, fontsize=7, va="top",
-                bbox=dict(boxstyle="round", facecolor="wheat", alpha=0.5))
+        ax.text(
+            0.02,
+            0.95,
+            f"μ={mean:.3f}\nσ={std:.3f}",
+            transform=ax.transAxes,
+            fontsize=7,
+            va="top",
+            bbox=dict(boxstyle="round", facecolor="wheat", alpha=0.5),
+        )
 
     for j in range(i + 1, len(axes)):
         axes[j].set_visible(False)
@@ -176,8 +187,10 @@ def plot_weight_distributions(model, title="Weight Distributions", save_path=Non
 # 4. Attention pattern heatmap
 # ---------------------------------------------------------------------------
 
-def plot_attention_patterns(attn_weights, head_names=None,
-                            title="Attention Patterns", save_path=None):
+
+def plot_attention_patterns(
+    attn_weights, head_names=None, title="Attention Patterns", save_path=None
+):
     """Heatmap of attention weights — visualise what the model attends to.
 
     Parameters
@@ -223,9 +236,17 @@ def plot_attention_patterns(attn_weights, head_names=None,
 # 5. Loss landscape (2D slice)
 # ---------------------------------------------------------------------------
 
-def plot_loss_landscape_2d(model, loss_fn, data_x, data_y,
-                           resolution=25, range_scale=1.0,
-                           title="Loss Landscape", save_path=None):
+
+def plot_loss_landscape_2d(
+    model,
+    loss_fn,
+    data_x,
+    data_y,
+    resolution=25,
+    range_scale=1.0,
+    title="Loss Landscape",
+    save_path=None,
+):
     """2-D contour plot of the loss surface around the current parameters.
 
     Chooses two random orthogonal directions in parameter space, evaluates
@@ -268,7 +289,7 @@ def plot_loss_landscape_2d(model, loss_fn, data_x, data_y,
             offset = 0
             for p in params:
                 size = p.data.size
-                p.data = new_theta[offset:offset + size].reshape(p.shape).copy()
+                p.data = new_theta[offset : offset + size].reshape(p.shape).copy()
                 offset += size
 
             model.eval()
@@ -280,7 +301,7 @@ def plot_loss_landscape_2d(model, loss_fn, data_x, data_y,
     offset = 0
     for p in params:
         size = p.data.size
-        p.data = theta[offset:offset + size].reshape(p.shape).copy()
+        p.data = theta[offset : offset + size].reshape(p.shape).copy()
         offset += size
 
     fig, ax = plt.subplots(figsize=(8, 6))
@@ -304,6 +325,7 @@ def plot_loss_landscape_2d(model, loss_fn, data_x, data_y,
 # ---------------------------------------------------------------------------
 # 6. Optimizer comparison
 # ---------------------------------------------------------------------------
+
 
 def plot_optimizer_comparison(results, title="Optimizer Comparison", save_path=None):
     """Plot training curves for multiple optimizers side by side.

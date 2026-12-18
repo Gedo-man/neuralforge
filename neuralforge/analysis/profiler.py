@@ -5,8 +5,6 @@ without writing C++ hooks or custom autograd functions.
 """
 
 import time
-import tracemalloc
-import numpy as np
 from collections import OrderedDict
 
 
@@ -39,7 +37,7 @@ class LayerProfiler:
             current = mod(current)
             t1 = time.perf_counter()
             self._forward_times[name] = (t1 - t0) * 1000  # ms
-            self._activation_shapes[name] = current.shape if hasattr(current, 'shape') else 'N/A'
+            self._activation_shapes[name] = current.shape if hasattr(current, "shape") else "N/A"
         return current
 
     def memory_profile(self):
@@ -50,12 +48,12 @@ class LayerProfiler:
             bytes_fp64 = n_params * 8  # float64
             self._param_memory[name] = {
                 "params": n_params,
-                "MB": bytes_fp64 / (1024 ** 2),
+                "MB": bytes_fp64 / (1024**2),
             }
         total = sum(v["params"] for v in self._param_memory.values())
         self._param_memory["__total__"] = {
             "params": total,
-            "MB": total * 8 / (1024 ** 2),
+            "MB": total * 8 / (1024**2),
         }
         return self._param_memory
 
@@ -84,11 +82,13 @@ class LayerProfiler:
         """Print formatted profiling report."""
         mem = self.memory_profile()
 
-        print(f"\n{'='*90}")
+        print(f"\n{'=' * 90}")
         print(f"{'LAYER PROFILE':^90s}")
-        print(f"{'='*90}")
-        print(f"{'Layer':<35s} {'Fwd (ms)':>10s} {'Params':>12s} {'Mem (MB)':>10s} {'Output Shape':<20s}")
-        print(f"{'-'*90}")
+        print(f"{'=' * 90}")
+        print(
+            f"{'Layer':<35s} {'Fwd (ms)':>10s} {'Params':>12s} {'Mem (MB)':>10s} {'Output Shape':<20s}"
+        )
+        print(f"{'-' * 90}")
 
         total_time = 0.0
         for name in self._forward_times:
@@ -99,6 +99,8 @@ class LayerProfiler:
             print(f"{name:<35s} {t:10.2f} {m['params']:12,d} {m['MB']:10.3f} {str(shape):<20s}")
 
         total_mem = mem.get("__total__", {"params": 0, "MB": 0.0})
-        print(f"{'-'*90}")
-        print(f"{'TOTAL':<35s} {total_time:10.2f} {total_mem['params']:12,d} {total_mem['MB']:10.3f}")
-        print(f"{'='*90}\n")
+        print(f"{'-' * 90}")
+        print(
+            f"{'TOTAL':<35s} {total_time:10.2f} {total_mem['params']:12,d} {total_mem['MB']:10.3f}"
+        )
+        print(f"{'=' * 90}\n")

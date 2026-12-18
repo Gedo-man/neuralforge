@@ -107,70 +107,86 @@ class Tensor:
 
     def __add__(self, other):
         from . import ops
+
         return ops.add(self, other)
 
     def __radd__(self, other):
         from . import ops
+
         return ops.add(other, self)
 
     def __mul__(self, other):
         from . import ops
+
         return ops.mul(self, other)
 
     def __rmul__(self, other):
         from . import ops
+
         return ops.mul(other, self)
 
     def __matmul__(self, other):
         from . import ops
+
         return ops.matmul(self, other)
 
     def __pow__(self, exponent):
         from . import ops
+
         return ops.power(self, exponent)
 
     def __neg__(self):
         from . import ops
+
         return ops.neg(self)
 
     def __sub__(self, other):
         from . import ops
+
         return ops.sub(self, other)
 
     def __rsub__(self, other):
         from . import ops
+
         return ops.sub(other, self)
 
     def __truediv__(self, other):
         from . import ops
+
         return ops.div(self, other)
 
     def __rtruediv__(self, other):
         from . import ops
+
         return ops.div(other, self)
 
     def __getitem__(self, idx):
         from . import ops
+
         return ops.slice_op(self, idx)
 
     # ---- reduction ops ----
 
     def sum(self, axis=None, keepdims=False):
         from . import ops
+
         return ops.sum_op(self, axis=axis, keepdims=keepdims)
 
     def mean(self, axis=None, keepdims=False):
         from . import ops
+
         return ops.mean_op(self, axis=axis, keepdims=keepdims)
 
     def max(self, axis=None, keepdims=False):
         from . import ops
+
         return ops.max_op(self, axis=axis, keepdims=keepdims)
 
     # ---- shape ops ----
 
     def reshape(self, *shape):
         from . import ops
+
         if len(shape) == 1 and isinstance(shape[0], (tuple, list)):
             shape = shape[0]
         return ops.reshape(self, shape)
@@ -180,6 +196,7 @@ class Tensor:
 
     def transpose(self, *axes):
         from . import ops
+
         if len(axes) == 0:
             axes = None
         elif len(axes) == 1 and isinstance(axes[0], (tuple, list)):
@@ -188,6 +205,7 @@ class Tensor:
 
     def flatten(self, start_dim=0, end_dim=-1):
         from . import ops
+
         return ops.flatten(self, start_dim, end_dim)
 
     def unsqueeze(self, dim):
@@ -211,34 +229,42 @@ class Tensor:
 
     def exp(self):
         from . import ops
+
         return ops.exp(self)
 
     def log(self):
         from . import ops
+
         return ops.log(self)
 
     def tanh(self):
         from . import ops
+
         return ops.tanh(self)
 
     def relu(self):
         from . import ops
+
         return ops.relu(self)
 
     def gelu(self):
         from . import ops
+
         return ops.gelu(self)
 
     def sigmoid(self):
         from . import ops
+
         return ops.sigmoid(self)
 
     def softmax(self, axis=-1):
         from . import ops
+
         return ops.softmax(self, axis=axis)
 
     def log_softmax(self, axis=-1):
         from . import ops
+
         return ops.log_softmax(self, axis=axis)
 
     # ---- static constructors ----

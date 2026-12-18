@@ -16,6 +16,7 @@ References:
 """
 
 import numpy as np
+
 from ..tensor import Tensor
 
 
@@ -43,7 +44,7 @@ def _set_params(params, flat, shapes):
     offset = 0
     for p, s in zip(params, shapes):
         size = int(np.prod(s))
-        p.data = flat[offset:offset + size].reshape(s).copy()
+        p.data = flat[offset : offset + size].reshape(s).copy()
         offset += size
 
 
@@ -198,7 +199,7 @@ def hessian_spectrum(model, loss_fn, x, y, n_eigenvalues=10, lanczos_iter=50):
     eigvals = np.linalg.eigvalsh(T)
     eigvals = np.sort(eigvals)[::-1]
 
-    return eigvals[:min(n_eigenvalues, len(eigvals))]
+    return eigvals[: min(n_eigenvalues, len(eigvals))]
 
 
 def hutchinson_trace(model, loss_fn, x, y, n_samples=20):
@@ -279,16 +280,15 @@ class HessianAnalyzer:
         self.model = model
         self.loss_fn = loss_fn
 
-    def full_report(self, x, y, n_eigenvalues=10, n_trace_samples=20,
-                    sharpness_eps=1e-3, verbose=True):
+    def full_report(
+        self, x, y, n_eigenvalues=10, n_trace_samples=20, sharpness_eps=1e-3, verbose=True
+    ):
         """Run all Hessian analyses and return a comprehensive report."""
         results = {}
 
         if verbose:
             print("Computing top Hessian eigenvalue (power iteration)...")
-        lam_max, _, eig_hist = top_hessian_eigenvalue(
-            self.model, self.loss_fn, x, y
-        )
+        lam_max, _, eig_hist = top_hessian_eigenvalue(self.model, self.loss_fn, x, y)
         results["top_eigenvalue"] = lam_max
         results["eigenvalue_convergence"] = eig_hist
 
@@ -299,9 +299,12 @@ class HessianAnalyzer:
         if verbose:
             print("Computing Hessian spectrum (Lanczos)...")
         spectrum = hessian_spectrum(
-            self.model, self.loss_fn, x, y,
+            self.model,
+            self.loss_fn,
+            x,
+            y,
             n_eigenvalues=n_eigenvalues,
-            lanczos_iter=max(n_eigenvalues * 3, 30)
+            lanczos_iter=max(n_eigenvalues * 3, 30),
         )
         results["spectrum"] = spectrum
 
@@ -339,16 +342,16 @@ class HessianAnalyzer:
         results["trace_per_param"] = trace / n_params
 
         if verbose:
-            print(f"\n{'='*60}")
-            print(f"  HESSIAN ANALYSIS SUMMARY")
-            print(f"{'='*60}")
+            print(f"\n{'=' * 60}")
+            print("  HESSIAN ANALYSIS SUMMARY")
+            print(f"{'=' * 60}")
             print(f"  Parameters:           {n_params:,}")
             print(f"  λ_max (max curvature): {lam_max:.6f}")
             print(f"  tr(H) (avg curvature): {trace:.4f}")
-            print(f"  tr(H)/n (per-param):   {trace/n_params:.6f}")
+            print(f"  tr(H)/n (per-param):   {trace / n_params:.6f}")
             print(f"  ε-sharpness:           {sharp:.6f}")
             bulk = spectrum[spectrum > 0.01 * spectrum[0]]
             print(f"  Outlier eigenvalues:   {len(bulk)} of {len(spectrum)}")
-            print(f"{'='*60}")
+            print(f"{'=' * 60}")
 
         return results

@@ -9,22 +9,30 @@ NOTE: Training on CPU with NumPy is slow (~minutes per epoch depending on
 hardware).  Reduce epochs or batch size for a quick smoke test.
 """
 
-import sys, os, time
+import os
+import sys
+import time
+
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from neuralforge.tensor import Tensor
+from neuralforge.data import DataLoader, load_cifar10
 from neuralforge.nn import (
-    Module, Sequential, Conv2d, BatchNorm2d, ReLU,
-    AdaptiveAvgPool2d, Linear, CrossEntropyLoss,
+    AdaptiveAvgPool2d,
+    BatchNorm2d,
+    Conv2d,
+    CrossEntropyLoss,
+    Linear,
+    Module,
+    Sequential,
 )
 from neuralforge.optim import Adam
 from neuralforge.optim.scheduler import CosineAnnealingLR
-from neuralforge.data import DataLoader, load_cifar10
-
+from neuralforge.tensor import Tensor
 
 # ---- ResNet building blocks ----
+
 
 class BasicBlock(Module):
     def __init__(self, in_ch, out_ch, stride=1):
@@ -34,7 +42,7 @@ class BasicBlock(Module):
         self.conv2 = Conv2d(out_ch, out_ch, 3, stride=1, padding=1, bias=False)
         self.bn2 = BatchNorm2d(out_ch)
 
-        self.use_shortcut = (stride != 1 or in_ch != out_ch)
+        self.use_shortcut = stride != 1 or in_ch != out_ch
         if self.use_shortcut:
             self.sc_conv = Conv2d(in_ch, out_ch, 1, stride=stride, bias=False)
             self.sc_bn = BatchNorm2d(out_ch)
@@ -77,12 +85,13 @@ class ResNet18(Module):
         x = self.layer2(x)
         x = self.layer3(x)
         x = self.layer4(x)
-        x = self.pool(x)                   # (N, 512, 1, 1)
-        x = x.reshape(x.shape[0], -1)      # (N, 512)
+        x = self.pool(x)  # (N, 512, 1, 1)
+        x = x.reshape(x.shape[0], -1)  # (N, 512)
         return self.fc(x)
 
 
 # ---- data augmentation ----
+
 
 def augment(images):
     """Random horizontal flip + random crop with 4-pixel padding."""
@@ -92,7 +101,7 @@ def augment(images):
     for i in range(N):
         y = np.random.randint(0, 9)
         x = np.random.randint(0, 9)
-        crop = padded[i, :, y:y + H, x:x + W]
+        crop = padded[i, :, y : y + H, x : x + W]
         if np.random.rand() > 0.5:
             crop = crop[:, :, ::-1].copy()
         out[i] = crop
@@ -100,6 +109,7 @@ def augment(images):
 
 
 # ---- helpers ----
+
 
 def accuracy(model, x, y, batch_size=256):
     model.eval()
@@ -114,6 +124,7 @@ def accuracy(model, x, y, batch_size=256):
 
 
 # ---- main ----
+
 
 def main():
     np.random.seed(42)
@@ -160,11 +171,15 @@ def main():
 
         if epoch % 5 == 0 or epoch == 1:
             test_acc = accuracy(model, x_test, y_test)
-            print(f"Epoch {epoch:3d}/{epochs}  loss={avg_loss:.4f}  "
-                  f"test_acc={test_acc:.4f}  lr={optimizer.lr:.6f}  time={dt:.1f}s")
+            print(
+                f"Epoch {epoch:3d}/{epochs}  loss={avg_loss:.4f}  "
+                f"test_acc={test_acc:.4f}  lr={optimizer.lr:.6f}  time={dt:.1f}s"
+            )
         else:
-            print(f"Epoch {epoch:3d}/{epochs}  loss={avg_loss:.4f}  "
-                  f"lr={optimizer.lr:.6f}  time={dt:.1f}s")
+            print(
+                f"Epoch {epoch:3d}/{epochs}  loss={avg_loss:.4f}  "
+                f"lr={optimizer.lr:.6f}  time={dt:.1f}s"
+            )
 
     final_acc = accuracy(model, x_test, y_test)
     print(f"\nFinal test accuracy: {final_acc:.4f}")

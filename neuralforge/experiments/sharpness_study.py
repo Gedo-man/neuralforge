@@ -19,17 +19,26 @@ Expected finding: SAM achieves comparable or better accuracy with measurably
 lower sharpness, confirming the flat minima hypothesis.
 """
 
-import sys
 import os
+import sys
 import time
+
 import numpy as np
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 
-def run_sharpness_study(x_train, y_train, x_test, y_test,
-                         model_fn, n_epochs=5, batch_size=128,
-                         hessian_batch_size=200, verbose=True):
+def run_sharpness_study(
+    x_train,
+    y_train,
+    x_test,
+    y_test,
+    model_fn,
+    n_epochs=5,
+    batch_size=128,
+    hessian_batch_size=200,
+    verbose=True,
+):
     """Run the full sharpness study.
 
     Parameters
@@ -46,14 +55,12 @@ def run_sharpness_study(x_train, y_train, x_test, y_test,
     results : dict of {optimizer_name: {accuracy, sharpness, top_eigenvalue, trace,
                                          loss_history, ...}}
     """
-    from ..tensor import Tensor
+    from ..analysis.hessian import epsilon_sharpness, hutchinson_trace, top_hessian_eigenvalue
+    from ..data import DataLoader
     from ..nn import CrossEntropyLoss
     from ..optim import SGD, Adam, AdamW
     from ..optim.sam import SAM
-    from ..data import DataLoader
-    from ..analysis.hessian import (
-        top_hessian_eigenvalue, epsilon_sharpness, hutchinson_trace
-    )
+    from ..tensor import Tensor
 
     criterion = CrossEntropyLoss()
 
@@ -68,9 +75,9 @@ def run_sharpness_study(x_train, y_train, x_test, y_test,
 
     for name, (opt_type, opt_kwargs) in configs.items():
         if verbose:
-            print(f"\n{'='*60}")
+            print(f"\n{'=' * 60}")
             print(f"  Training: {name}")
-            print(f"{'='*60}")
+            print(f"{'=' * 60}")
 
         np.random.seed(42)
         model = model_fn()
@@ -93,12 +100,14 @@ def run_sharpness_study(x_train, y_train, x_test, y_test,
             n_batches = 0
             for xb, yb in loader:
                 if opt_type == "sam":
+
                     def closure():
                         optimizer.zero_grad()
                         logits = model(Tensor(xb))
                         loss = criterion(logits, yb)
                         loss.backward()
                         return loss.item()
+
                     loss_val = optimizer.step_full(closure)
                 else:
                     logits = model(Tensor(xb))
@@ -113,7 +122,7 @@ def run_sharpness_study(x_train, y_train, x_test, y_test,
                 n_batches += 1
 
             if verbose:
-                print(f"  Epoch {epoch}/{n_epochs}  loss={epoch_loss/n_batches:.4f}")
+                print(f"  Epoch {epoch}/{n_epochs}  loss={epoch_loss / n_batches:.4f}")
 
         train_time = time.time() - t0
 
@@ -130,7 +139,7 @@ def run_sharpness_study(x_train, y_train, x_test, y_test,
 
         # --- Hessian analysis at convergence ---
         if verbose:
-            print(f"  Computing sharpness metrics...")
+            print("  Computing sharpness metrics...")
 
         x_hess = x_test[:hessian_batch_size]
         y_hess = y_test[:hessian_batch_size]
@@ -139,13 +148,9 @@ def run_sharpness_study(x_train, y_train, x_test, y_test,
             model, criterion, x_hess, y_hess, epsilon=1e-3, n_directions=20
         )
 
-        lam_max, _, _ = top_hessian_eigenvalue(
-            model, criterion, x_hess, y_hess, n_iter=30
-        )
+        lam_max, _, _ = top_hessian_eigenvalue(model, criterion, x_hess, y_hess, n_iter=30)
 
-        trace, trace_std = hutchinson_trace(
-            model, criterion, x_hess, y_hess, n_samples=10
-        )
+        trace, trace_std = hutchinson_trace(model, criterion, x_hess, y_hess, n_samples=10)
 
         n_params = sum(p.data.size for p in model.parameters())
 
@@ -163,21 +168,22 @@ def run_sharpness_study(x_train, y_train, x_test, y_test,
         if verbose:
             print(f"  ε-sharpness:  {sharp:.6f}")
             print(f"  λ_max:        {lam_max:.4f}")
-            print(f"  tr(H)/n:      {trace/n_params:.6f}")
+            print(f"  tr(H)/n:      {trace / n_params:.6f}")
 
     if verbose:
-        print(f"\n{'='*70}")
+        print(f"\n{'=' * 70}")
         print(f"{'SHARPNESS STUDY RESULTS':^70s}")
-        print(f"{'='*70}")
-        print(f"{'Optimizer':<30s} {'Acc':>7s} {'Sharp':>10s} "
-              f"{'λ_max':>10s} {'tr(H)/n':>10s}")
-        print(f"{'-'*70}")
+        print(f"{'=' * 70}")
+        print(f"{'Optimizer':<30s} {'Acc':>7s} {'Sharp':>10s} {'λ_max':>10s} {'tr(H)/n':>10s}")
+        print(f"{'-' * 70}")
         for name, data in results.items():
-            print(f"{name:<30s} {data['accuracy']:6.4f} "
-                  f"{data['sharpness']:10.6f} "
-                  f"{data['top_eigenvalue']:10.4f} "
-                  f"{data['trace_per_param']:10.6f}")
-        print(f"{'='*70}")
+            print(
+                f"{name:<30s} {data['accuracy']:6.4f} "
+                f"{data['sharpness']:10.6f} "
+                f"{data['top_eigenvalue']:10.4f} "
+                f"{data['trace_per_param']:10.6f}"
+            )
+        print(f"{'=' * 70}")
         print("\nInterpretation:")
         sharpest = max(results.items(), key=lambda x: x[1]["sharpness"])
         flattest = min(results.items(), key=lambda x: x[1]["sharpness"])

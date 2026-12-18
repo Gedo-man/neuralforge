@@ -15,8 +15,7 @@ class Adam:
     weight_decay : float  (L2 regularisation, added to gradient)
     """
 
-    def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8,
-                 weight_decay=0.0):
+    def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.0):
         self.params = list(params)
         self.lr = lr
         self.beta1, self.beta2 = betas
@@ -37,10 +36,10 @@ class Adam:
                 grad = grad + self.weight_decay * p.data
 
             self.m[i] = self.beta1 * self.m[i] + (1 - self.beta1) * grad
-            self.v[i] = self.beta2 * self.v[i] + (1 - self.beta2) * (grad ** 2)
+            self.v[i] = self.beta2 * self.v[i] + (1 - self.beta2) * (grad**2)
 
-            m_hat = self.m[i] / (1 - self.beta1 ** self.t)
-            v_hat = self.v[i] / (1 - self.beta2 ** self.t)
+            m_hat = self.m[i] / (1 - self.beta1**self.t)
+            v_hat = self.v[i] / (1 - self.beta2**self.t)
 
             p.data = p.data - self.lr * m_hat / (np.sqrt(v_hat) + self.eps)
 
@@ -56,8 +55,7 @@ class AdamW:
     being added to the gradient.
     """
 
-    def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8,
-                 weight_decay=0.01):
+    def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, weight_decay=0.01):
         self.params = list(params)
         self.lr = lr
         self.beta1, self.beta2 = betas
@@ -79,10 +77,10 @@ class AdamW:
 
             grad = p.grad
             self.m[i] = self.beta1 * self.m[i] + (1 - self.beta1) * grad
-            self.v[i] = self.beta2 * self.v[i] + (1 - self.beta2) * (grad ** 2)
+            self.v[i] = self.beta2 * self.v[i] + (1 - self.beta2) * (grad**2)
 
-            m_hat = self.m[i] / (1 - self.beta1 ** self.t)
-            v_hat = self.v[i] / (1 - self.beta2 ** self.t)
+            m_hat = self.m[i] / (1 - self.beta1**self.t)
+            v_hat = self.v[i] / (1 - self.beta2**self.t)
 
             p.data = p.data - self.lr * m_hat / (np.sqrt(v_hat) + self.eps)
 

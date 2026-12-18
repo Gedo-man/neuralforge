@@ -10,17 +10,19 @@ This is NOT homework — this produces actual research-quality analysis:
 Outputs publication-ready figures to benchmarks/figures/.
 """
 
-import sys, os, time
+import os
+import sys
+
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from neuralforge.tensor import Tensor
-from neuralforge.nn import Linear, ReLU, Sequential, CrossEntropyLoss, Module
-from neuralforge.optim import SGD, Adam, AdamW
+from neuralforge.analysis import TrainingMonitor
 from neuralforge.data import DataLoader, load_mnist
-from neuralforge.analysis import TrainingMonitor, GradientFlowTracker
-from neuralforge.viz import plot_training_curves, plot_gradient_flow, plot_optimizer_comparison
+from neuralforge.nn import CrossEntropyLoss, Linear, Module, ReLU, Sequential
+from neuralforge.optim import SGD, Adam, AdamW
+from neuralforge.tensor import Tensor
+from neuralforge.viz import plot_gradient_flow, plot_optimizer_comparison
 
 
 class MLP(Module):
@@ -33,8 +35,9 @@ class MLP(Module):
         return self.net(x)
 
 
-def train_with_optimizer(opt_class, opt_kwargs, x_train, y_train, x_test, y_test,
-                         epochs=5, batch_size=128, seed=42):
+def train_with_optimizer(
+    opt_class, opt_kwargs, x_train, y_train, x_test, y_test, epochs=5, batch_size=128, seed=42
+):
     """Train and return full diagnostics."""
     np.random.seed(seed)
     model = MLP(seed=seed)
@@ -75,22 +78,21 @@ def main():
     x_train, y_train, x_test, y_test = load_mnist()
 
     configs = {
-        "SGD (lr=0.01)":       (SGD,   {"lr": 0.01, "momentum": 0.0}),
-        "SGD+Momentum (lr=0.1)": (SGD, {"lr": 0.1,  "momentum": 0.9}),
-        "Adam (lr=0.001)":     (Adam,  {"lr": 0.001}),
-        "AdamW (lr=0.001)":    (AdamW, {"lr": 0.001, "weight_decay": 0.01}),
+        "SGD (lr=0.01)": (SGD, {"lr": 0.01, "momentum": 0.0}),
+        "SGD+Momentum (lr=0.1)": (SGD, {"lr": 0.1, "momentum": 0.9}),
+        "Adam (lr=0.001)": (Adam, {"lr": 0.001}),
+        "AdamW (lr=0.001)": (AdamW, {"lr": 0.001, "weight_decay": 0.01}),
     }
 
     all_results = {}
     all_models = {}
 
     for name, (opt_cls, opt_kw) in configs.items():
-        print(f"\n{'='*50}")
+        print(f"\n{'=' * 50}")
         print(f"Training with {name}")
-        print(f"{'='*50}")
+        print(f"{'=' * 50}")
         data, accs, model = train_with_optimizer(
-            opt_cls, opt_kw, x_train, y_train, x_test, y_test,
-            epochs=5, seed=42
+            opt_cls, opt_kw, x_train, y_train, x_test, y_test, epochs=5, seed=42
         )
         all_results[name] = {"loss": data["loss"], "acc": accs}
         all_models[name] = model
@@ -102,12 +104,11 @@ def main():
     plot_optimizer_comparison(
         all_results,
         title="Optimizer Comparison on MNIST (MLP 784→256→10)",
-        save_path="benchmarks/figures/optimizer_comparison.png"
+        save_path="benchmarks/figures/optimizer_comparison.png",
     )
 
     # 2. Per-optimizer training dynamics
     for name, (opt_cls, opt_kw) in configs.items():
-        safe_name = name.replace(" ", "_").replace("(", "").replace(")", "").replace("=", "")
         data = all_results[name]
         # Re-run with full monitor data to get grad norms etc
         # (use existing data's loss for now)
@@ -123,8 +124,9 @@ def main():
         model.zero_grad()
         loss.backward()
         plot_gradient_flow(
-            model, title=f"Gradient Flow — {name}",
-            save_path=f"benchmarks/figures/grad_flow_{safe}.png"
+            model,
+            title=f"Gradient Flow — {name}",
+            save_path=f"benchmarks/figures/grad_flow_{safe}.png",
         )
 
     # 4. Summary table

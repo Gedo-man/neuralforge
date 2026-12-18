@@ -1,13 +1,13 @@
 """Neural network layers and losses."""
 
-from .module import Module, Parameter, Sequential
-from .linear import Linear
-from .activations import ReLU, GELU, Sigmoid, Softmax, LogSoftmax
-from .loss import CrossEntropyLoss, MSELoss
-from .conv import Conv2d
-from .normalization import BatchNorm1d, BatchNorm2d, LayerNorm
-from .dropout import Dropout
-from .pooling import MaxPool2d, AdaptiveAvgPool2d
-from .embedding import Embedding
+from .activations import GELU, LogSoftmax, ReLU, Sigmoid, Softmax
 from .attention import MultiHeadAttention
+from .conv import Conv2d
+from .dropout import Dropout
+from .embedding import Embedding
+from .linear import Linear
+from .loss import CrossEntropyLoss, MSELoss
+from .module import Module, Parameter, Sequential
+from .normalization import BatchNorm1d, BatchNorm2d, LayerNorm
+from .pooling import AdaptiveAvgPool2d, MaxPool2d
 from .transformer import TransformerBlock

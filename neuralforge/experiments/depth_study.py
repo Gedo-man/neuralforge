@@ -14,15 +14,17 @@ with depth (vanishing gradient problem). BatchNorm stabilizes the flow.
 This is the empirical verification of Glorot & Bengio (2010).
 """
 
+import os
+import sys
+
 import numpy as np
 
-import sys
-import os
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 
-def run_depth_study(input_dim=784, hidden_dim=128, output_dim=10,
-                     depths=None, batch_size=64, verbose=True):
+def run_depth_study(
+    input_dim=784, hidden_dim=128, output_dim=10, depths=None, batch_size=64, verbose=True
+):
     """Run the depth study.
 
     Parameters
@@ -39,9 +41,8 @@ def run_depth_study(input_dim=784, hidden_dim=128, output_dim=10,
         "layernorm": {depth: {layer_name: grad_norm}},
     }
     """
+    from ..nn import BatchNorm1d, CrossEntropyLoss, LayerNorm, Linear, Module, ReLU
     from ..tensor import Tensor
-    from ..nn import Module, Linear, ReLU, BatchNorm1d, LayerNorm, CrossEntropyLoss
-    from ..nn.module import Parameter
 
     if depths is None:
         depths = [2, 4, 8, 16, 32]
@@ -68,7 +69,7 @@ def run_depth_study(input_dim=784, hidden_dim=128, output_dim=10,
                     dims = [input_dim] + [hidden_dim] * (depth - 1) + [output_dim]
                     for i in range(len(dims) - 1):
                         layer = Linear(dims[i], dims[i + 1])
-                        setattr(self, f'linear_{i}', layer)
+                        setattr(self, f"linear_{i}", layer)
                         self.layers.append(layer)
 
                         if i < len(dims) - 2 and norm_type != "no_norm":
@@ -76,7 +77,7 @@ def run_depth_study(input_dim=784, hidden_dim=128, output_dim=10,
                                 norm = BatchNorm1d(dims[i + 1])
                             else:
                                 norm = LayerNorm(dims[i + 1])
-                            setattr(self, f'norm_{i}', norm)
+                            setattr(self, f"norm_{i}", norm)
                             self.norms.append(norm)
                         else:
                             self.norms.append(None)
@@ -102,43 +103,45 @@ def run_depth_study(input_dim=784, hidden_dim=128, output_dim=10,
 
             grad_norms = {}
             for name, p in model.named_parameters():
-                if p.grad is not None and 'weight' in name:
+                if p.grad is not None and "weight" in name:
                     grad_norms[name] = float(np.linalg.norm(p.grad))
 
             results[norm_type][depth] = grad_norms
 
             if verbose:
-                layer_norms = [v for k, v in sorted(grad_norms.items())
-                               if 'linear' in k]
+                layer_norms = [v for k, v in sorted(grad_norms.items()) if "linear" in k]
                 if layer_norms:
                     ratio = layer_norms[0] / (layer_norms[-1] + 1e-30)
-                    print(f"  {norm_type:12s}: first_layer_grad={layer_norms[0]:.2e}  "
-                          f"last_layer_grad={layer_norms[-1]:.2e}  "
-                          f"ratio={ratio:.1f}x")
+                    print(
+                        f"  {norm_type:12s}: first_layer_grad={layer_norms[0]:.2e}  "
+                        f"last_layer_grad={layer_norms[-1]:.2e}  "
+                        f"ratio={ratio:.1f}x"
+                    )
 
     if verbose:
-        print(f"\n{'='*70}")
+        print(f"\n{'=' * 70}")
         print(f"{'DEPTH STUDY SUMMARY':^70s}")
-        print(f"{'='*70}")
-        print(f"\n{'Depth':>6s}  {'No Norm (first/last)':>25s}  "
-              f"{'BatchNorm':>25s}  {'LayerNorm':>25s}")
-        print(f"{'-'*85}")
+        print(f"{'=' * 70}")
+        print(
+            f"\n{'Depth':>6s}  {'No Norm (first/last)':>25s}  "
+            f"{'BatchNorm':>25s}  {'LayerNorm':>25s}"
+        )
+        print(f"{'-' * 85}")
         for d in depths:
             parts = []
             for nt in ["no_norm", "batchnorm", "layernorm"]:
                 norms = results[nt].get(d, {})
-                layer_norms = [v for k, v in sorted(norms.items())
-                               if 'linear' in k]
+                layer_norms = [v for k, v in sorted(norms.items()) if "linear" in k]
                 if layer_norms:
                     parts.append(f"{layer_norms[0]:.1e} / {layer_norms[-1]:.1e}")
                 else:
                     parts.append("N/A")
             print(f"{d:6d}  {parts[0]:>25s}  {parts[1]:>25s}  {parts[2]:>25s}")
 
-        print(f"\nConclusion:")
-        print(f"  Without normalization, gradient ratio first/last grows exponentially")
-        print(f"  with depth — this is the vanishing gradient problem.")
-        print(f"  BatchNorm and LayerNorm keep gradients within the same order of")
-        print(f"  magnitude across all depths.")
+        print("\nConclusion:")
+        print("  Without normalization, gradient ratio first/last grows exponentially")
+        print("  with depth — this is the vanishing gradient problem.")
+        print("  BatchNorm and LayerNorm keep gradients within the same order of")
+        print("  magnitude across all depths.")
 
     return results

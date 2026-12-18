@@ -1,12 +1,13 @@
 """Differentiable operations with forward and backward implementations."""
 
 import numpy as np
-from .tensor import Tensor
 
+from .tensor import Tensor
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _ensure_tensor(x):
     """Convert scalars / lists / ndarrays to Tensor."""
@@ -31,11 +32,15 @@ def _unbroadcast(grad, shape):
 # Arithmetic
 # ---------------------------------------------------------------------------
 
+
 def add(a, b):
     a, b = _ensure_tensor(a), _ensure_tensor(b)
-    out = Tensor(a.data + b.data,
-                 requires_grad=a.requires_grad or b.requires_grad,
-                 _parents=(a, b), _op="add")
+    out = Tensor(
+        a.data + b.data,
+        requires_grad=a.requires_grad or b.requires_grad,
+        _parents=(a, b),
+        _op="add",
+    )
 
     def _backward():
         if a.requires_grad:
@@ -52,9 +57,12 @@ def add(a, b):
 
 def mul(a, b):
     a, b = _ensure_tensor(a), _ensure_tensor(b)
-    out = Tensor(a.data * b.data,
-                 requires_grad=a.requires_grad or b.requires_grad,
-                 _parents=(a, b), _op="mul")
+    out = Tensor(
+        a.data * b.data,
+        requires_grad=a.requires_grad or b.requires_grad,
+        _parents=(a, b),
+        _op="mul",
+    )
 
     def _backward():
         if a.requires_grad:
@@ -71,9 +79,12 @@ def mul(a, b):
 
 def matmul(a, b):
     a, b = _ensure_tensor(a), _ensure_tensor(b)
-    out = Tensor(a.data @ b.data,
-                 requires_grad=a.requires_grad or b.requires_grad,
-                 _parents=(a, b), _op="matmul")
+    out = Tensor(
+        a.data @ b.data,
+        requires_grad=a.requires_grad or b.requires_grad,
+        _parents=(a, b),
+        _op="matmul",
+    )
 
     def _backward():
         ad, bd, g = a.data, b.data, out.grad
@@ -118,9 +129,7 @@ def matmul(a, b):
 def power(a, n):
     a = _ensure_tensor(a)
     n_val = n.data if isinstance(n, Tensor) else n
-    out = Tensor(a.data ** n_val,
-                 requires_grad=a.requires_grad,
-                 _parents=(a,), _op="pow")
+    out = Tensor(a.data**n_val, requires_grad=a.requires_grad, _parents=(a,), _op="pow")
 
     def _backward():
         if a.requires_grad:
@@ -135,8 +144,7 @@ def power(a, n):
 
 def neg(a):
     a = _ensure_tensor(a)
-    out = Tensor(-a.data, requires_grad=a.requires_grad,
-                 _parents=(a,), _op="neg")
+    out = Tensor(-a.data, requires_grad=a.requires_grad, _parents=(a,), _op="neg")
 
     def _backward():
         if a.requires_grad:
@@ -150,9 +158,12 @@ def neg(a):
 
 def sub(a, b):
     a, b = _ensure_tensor(a), _ensure_tensor(b)
-    out = Tensor(a.data - b.data,
-                 requires_grad=a.requires_grad or b.requires_grad,
-                 _parents=(a, b), _op="sub")
+    out = Tensor(
+        a.data - b.data,
+        requires_grad=a.requires_grad or b.requires_grad,
+        _parents=(a, b),
+        _op="sub",
+    )
 
     def _backward():
         if a.requires_grad:
@@ -169,16 +180,19 @@ def sub(a, b):
 
 def div(a, b):
     a, b = _ensure_tensor(a), _ensure_tensor(b)
-    out = Tensor(a.data / b.data,
-                 requires_grad=a.requires_grad or b.requires_grad,
-                 _parents=(a, b), _op="div")
+    out = Tensor(
+        a.data / b.data,
+        requires_grad=a.requires_grad or b.requires_grad,
+        _parents=(a, b),
+        _op="div",
+    )
 
     def _backward():
         if a.requires_grad:
             g = _unbroadcast(out.grad / b.data, a.shape)
             a.grad = g if a.grad is None else a.grad + g
         if b.requires_grad:
-            g = _unbroadcast(out.grad * (-a.data / (b.data ** 2)), b.shape)
+            g = _unbroadcast(out.grad * (-a.data / (b.data**2)), b.shape)
             b.grad = g if b.grad is None else b.grad + g
 
     if out.requires_grad:
@@ -190,10 +204,10 @@ def div(a, b):
 # Reductions
 # ---------------------------------------------------------------------------
 
+
 def sum_op(a, axis=None, keepdims=False):
     out_data = np.sum(a.data, axis=axis, keepdims=keepdims)
-    out = Tensor(out_data, requires_grad=a.requires_grad,
-                 _parents=(a,), _op="sum")
+    out = Tensor(out_data, requires_grad=a.requires_grad, _parents=(a,), _op="sum")
 
     def _backward():
         if a.requires_grad:
@@ -214,8 +228,7 @@ def sum_op(a, axis=None, keepdims=False):
 
 def mean_op(a, axis=None, keepdims=False):
     out_data = np.mean(a.data, axis=axis, keepdims=keepdims)
-    out = Tensor(out_data, requires_grad=a.requires_grad,
-                 _parents=(a,), _op="mean")
+    out = Tensor(out_data, requires_grad=a.requires_grad, _parents=(a,), _op="mean")
 
     def _backward():
         if a.requires_grad:
@@ -244,8 +257,7 @@ def mean_op(a, axis=None, keepdims=False):
 
 def max_op(a, axis=None, keepdims=False):
     out_data = np.max(a.data, axis=axis, keepdims=keepdims)
-    out = Tensor(out_data, requires_grad=a.requires_grad,
-                 _parents=(a,), _op="max")
+    out = Tensor(out_data, requires_grad=a.requires_grad, _parents=(a,), _op="max")
 
     def _backward():
         if a.requires_grad:
@@ -270,9 +282,9 @@ def max_op(a, axis=None, keepdims=False):
 # Shape ops
 # ---------------------------------------------------------------------------
 
+
 def reshape(a, shape):
-    out = Tensor(a.data.reshape(shape), requires_grad=a.requires_grad,
-                 _parents=(a,), _op="reshape")
+    out = Tensor(a.data.reshape(shape), requires_grad=a.requires_grad, _parents=(a,), _op="reshape")
 
     def _backward():
         if a.requires_grad:
@@ -285,8 +297,12 @@ def reshape(a, shape):
 
 
 def transpose(a, axes=None):
-    out = Tensor(np.transpose(a.data, axes=axes), requires_grad=a.requires_grad,
-                 _parents=(a,), _op="transpose")
+    out = Tensor(
+        np.transpose(a.data, axes=axes),
+        requires_grad=a.requires_grad,
+        _parents=(a,),
+        _op="transpose",
+    )
 
     def _backward():
         if a.requires_grad:
@@ -313,14 +329,13 @@ def flatten(a, start_dim=0, end_dim=-1):
     for i in range(start_dim, end_dim + 1):
         flat *= shape[i]
     new_shape.append(flat)
-    new_shape.extend(shape[end_dim + 1:])
+    new_shape.extend(shape[end_dim + 1 :])
     return reshape(a, tuple(new_shape))
 
 
 def slice_op(a, idx):
     out_data = a.data[idx]
-    out = Tensor(out_data, requires_grad=a.requires_grad,
-                 _parents=(a,), _op="slice")
+    out = Tensor(out_data, requires_grad=a.requires_grad, _parents=(a,), _op="slice")
 
     def _backward():
         if a.requires_grad:
@@ -337,8 +352,7 @@ def concatenate(tensors, axis=0):
     data_list = [t.data for t in tensors]
     out_data = np.concatenate(data_list, axis=axis)
     rg = any(t.requires_grad for t in tensors)
-    out = Tensor(out_data, requires_grad=rg,
-                 _parents=tuple(tensors), _op="concat")
+    out = Tensor(out_data, requires_grad=rg, _parents=tuple(tensors), _op="concat")
 
     def _backward():
         splits = np.cumsum([t.shape[axis] for t in tensors[:-1]])
@@ -356,10 +370,10 @@ def concatenate(tensors, axis=0):
 # Elementwise / activation ops
 # ---------------------------------------------------------------------------
 
+
 def exp(a):
     out_data = np.exp(a.data)
-    out = Tensor(out_data, requires_grad=a.requires_grad,
-                 _parents=(a,), _op="exp")
+    out = Tensor(out_data, requires_grad=a.requires_grad, _parents=(a,), _op="exp")
 
     def _backward():
         if a.requires_grad:
@@ -373,8 +387,7 @@ def exp(a):
 
 def log(a):
     out_data = np.log(a.data)
-    out = Tensor(out_data, requires_grad=a.requires_grad,
-                 _parents=(a,), _op="log")
+    out = Tensor(out_data, requires_grad=a.requires_grad, _parents=(a,), _op="log")
 
     def _backward():
         if a.requires_grad:
@@ -388,12 +401,11 @@ def log(a):
 
 def tanh(a):
     out_data = np.tanh(a.data)
-    out = Tensor(out_data, requires_grad=a.requires_grad,
-                 _parents=(a,), _op="tanh")
+    out = Tensor(out_data, requires_grad=a.requires_grad, _parents=(a,), _op="tanh")
 
     def _backward():
         if a.requires_grad:
-            ga = out.grad * (1.0 - out_data ** 2)
+            ga = out.grad * (1.0 - out_data**2)
             a.grad = ga if a.grad is None else a.grad + ga
 
     if out.requires_grad:
@@ -403,8 +415,7 @@ def tanh(a):
 
 def relu(a):
     out_data = np.maximum(0, a.data)
-    out = Tensor(out_data, requires_grad=a.requires_grad,
-                 _parents=(a,), _op="relu")
+    out = Tensor(out_data, requires_grad=a.requires_grad, _parents=(a,), _op="relu")
 
     def _backward():
         if a.requires_grad:
@@ -420,17 +431,16 @@ def gelu(a):
     """GELU approximation: 0.5 * x * (1 + tanh(sqrt(2/pi) * (x + 0.044715*x^3)))."""
     sqrt_2_pi = np.sqrt(2.0 / np.pi)
     x = a.data
-    cubic = x + 0.044715 * x ** 3
+    cubic = x + 0.044715 * x**3
     inner = sqrt_2_pi * cubic
     tanh_inner = np.tanh(inner)
     out_data = 0.5 * x * (1.0 + tanh_inner)
-    out = Tensor(out_data, requires_grad=a.requires_grad,
-                 _parents=(a,), _op="gelu")
+    out = Tensor(out_data, requires_grad=a.requires_grad, _parents=(a,), _op="gelu")
 
     def _backward():
         if a.requires_grad:
-            sech2 = 1.0 - tanh_inner ** 2
-            d_inner = sqrt_2_pi * (1.0 + 3.0 * 0.044715 * x ** 2)
+            sech2 = 1.0 - tanh_inner**2
+            d_inner = sqrt_2_pi * (1.0 + 3.0 * 0.044715 * x**2)
             ga = out.grad * (0.5 * (1.0 + tanh_inner) + 0.5 * x * sech2 * d_inner)
             a.grad = ga if a.grad is None else a.grad + ga
 
@@ -441,8 +451,7 @@ def gelu(a):
 
 def sigmoid(a):
     out_data = 1.0 / (1.0 + np.exp(-a.data))
-    out = Tensor(out_data, requires_grad=a.requires_grad,
-                 _parents=(a,), _op="sigmoid")
+    out = Tensor(out_data, requires_grad=a.requires_grad, _parents=(a,), _op="sigmoid")
 
     def _backward():
         if a.requires_grad:
@@ -459,8 +468,7 @@ def softmax(a, axis=-1):
     shifted = x - np.max(x, axis=axis, keepdims=True)
     e = np.exp(shifted)
     out_data = e / np.sum(e, axis=axis, keepdims=True)
-    out = Tensor(out_data, requires_grad=a.requires_grad,
-                 _parents=(a,), _op="softmax")
+    out = Tensor(out_data, requires_grad=a.requires_grad, _parents=(a,), _op="softmax")
 
     def _backward():
         if a.requires_grad:
@@ -480,8 +488,7 @@ def log_softmax(a, axis=-1):
     shifted = x - x_max
     lse = np.log(np.sum(np.exp(shifted), axis=axis, keepdims=True))
     out_data = shifted - lse
-    out = Tensor(out_data, requires_grad=a.requires_grad,
-                 _parents=(a,), _op="log_softmax")
+    out = Tensor(out_data, requires_grad=a.requires_grad, _parents=(a,), _op="log_softmax")
 
     def _backward():
         if a.requires_grad:
@@ -498,13 +505,14 @@ def log_softmax(a, axis=-1):
 # Convolution helpers
 # ---------------------------------------------------------------------------
 
+
 def im2col(input_data, kernel_h, kernel_w, stride=1, padding=0):
     """Unfold image patches into a column matrix."""
     N, C, H, W = input_data.shape
     if padding > 0:
-        input_data = np.pad(input_data,
-                            ((0, 0), (0, 0), (padding, padding), (padding, padding)),
-                            mode="constant")
+        input_data = np.pad(
+            input_data, ((0, 0), (0, 0), (padding, padding), (padding, padding)), mode="constant"
+        )
     _, _, Hp, Wp = input_data.shape
     H_out = (Hp - kernel_h) // stride + 1
     W_out = (Wp - kernel_w) // stride + 1
@@ -547,8 +555,8 @@ def conv2d_forward(x, weight, bias, stride=1, padding=0):
     F, _, KH, KW = weight.data.shape
 
     cols, H_out, W_out = im2col(x.data, KH, KW, stride, padding)
-    w_flat = weight.data.reshape(F, -1)                         # (F, C*KH*KW)
-    out_data = np.einsum("ij,njk->nik", w_flat, cols)           # (N, F, H_out*W_out)
+    w_flat = weight.data.reshape(F, -1)  # (F, C*KH*KW)
+    out_data = np.einsum("ij,njk->nik", w_flat, cols)  # (N, F, H_out*W_out)
     if bias is not None:
         out_data += bias.data.reshape(1, F, 1)
     out_data = out_data.reshape(N, F, H_out, W_out)
@@ -558,7 +566,7 @@ def conv2d_forward(x, weight, bias, stride=1, padding=0):
     out = Tensor(out_data, requires_grad=rg, _parents=parents, _op="conv2d")
 
     def _backward():
-        g = out.grad.reshape(N, F, -1)                          # (N, F, P)
+        g = out.grad.reshape(N, F, -1)  # (N, F, P)
         if weight.requires_grad:
             gw = np.einsum("nfp,ncp->fc", g, cols).reshape(weight.shape)
             weight.grad = gw if weight.grad is None else weight.grad + gw
@@ -584,9 +592,12 @@ def max_pool2d(x_tensor, kernel_size, stride=None, padding=0):
 
     x_data = x_tensor.data
     if padding > 0:
-        x_data = np.pad(x_data,
-                        ((0, 0), (0, 0), (padding, padding), (padding, padding)),
-                        mode="constant", constant_values=-np.inf)
+        x_data = np.pad(
+            x_data,
+            ((0, 0), (0, 0), (padding, padding), (padding, padding)),
+            mode="constant",
+            constant_values=-np.inf,
+        )
     N, C, H, W = x_data.shape
     H_out = (H - KH) // SH + 1
     W_out = (W - KW) // SW + 1
@@ -596,15 +607,18 @@ def max_pool2d(x_tensor, kernel_size, stride=None, padding=0):
 
     for i in range(H_out):
         for j in range(W_out):
-            patch = x_data[:, :, i * SH:i * SH + KH, j * SW:j * SW + KW]
+            patch = x_data[:, :, i * SH : i * SH + KH, j * SW : j * SW + KW]
             flat = patch.reshape(N, C, -1)
             idx = np.argmax(flat, axis=2)
-            out_data[:, :, i, j] = np.take_along_axis(flat, idx[:, :, np.newaxis], axis=2).squeeze(2)
+            out_data[:, :, i, j] = np.take_along_axis(flat, idx[:, :, np.newaxis], axis=2).squeeze(
+                2
+            )
             max_idx[:, :, i, j, 0] = idx // KW
             max_idx[:, :, i, j, 1] = idx % KW
 
-    out = Tensor(out_data, requires_grad=x_tensor.requires_grad,
-                 _parents=(x_tensor,), _op="maxpool2d")
+    out = Tensor(
+        out_data, requires_grad=x_tensor.requires_grad, _parents=(x_tensor,), _op="maxpool2d"
+    )
 
     def _backward():
         if x_tensor.requires_grad:
@@ -628,11 +642,11 @@ def max_pool2d(x_tensor, kernel_size, stride=None, padding=0):
 # Embedding
 # ---------------------------------------------------------------------------
 
+
 def embedding_lookup(weight, indices):
     """Look up rows from an embedding table; backward scatters gradients."""
     out_data = weight.data[indices]
-    out = Tensor(out_data, requires_grad=weight.requires_grad,
-                 _parents=(weight,), _op="embedding")
+    out = Tensor(out_data, requires_grad=weight.requires_grad, _parents=(weight,), _op="embedding")
 
     def _backward():
         if weight.requires_grad:

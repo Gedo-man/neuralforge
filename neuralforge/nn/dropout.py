@@ -1,6 +1,7 @@
 """Dropout regularization."""
 
 import numpy as np
+
 from ..tensor import Tensor
 from .module import Module
 
@@ -20,14 +21,15 @@ class Dropout(Module):
         scale = 1.0 / (1.0 - self.p)
         out_data = x.data * mask * scale
 
-        out = Tensor(out_data, requires_grad=x.requires_grad,
-                     _parents=(x,), _op="dropout")
+        out = Tensor(out_data, requires_grad=x.requires_grad, _parents=(x,), _op="dropout")
 
         if out.requires_grad:
+
             def _backward():
                 if x.requires_grad:
                     gx = out.grad * mask * scale
                     x.grad = gx if x.grad is None else x.grad + gx
+
             out._backward_fn = _backward
 
         return out

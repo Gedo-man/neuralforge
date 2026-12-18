@@ -31,10 +31,8 @@ class CosineAnnealingLR:
 
     def step(self):
         self.epoch += 1
-        self.optimizer.lr = (
-            self.eta_min
-            + 0.5 * (self.base_lr - self.eta_min)
-            * (1 + math.cos(math.pi * self.epoch / self.T_max))
+        self.optimizer.lr = self.eta_min + 0.5 * (self.base_lr - self.eta_min) * (
+            1 + math.cos(math.pi * self.epoch / self.T_max)
         )
 
 
@@ -57,8 +55,6 @@ class WarmupCosineScheduler:
             progress = (self.step_count - self.warmup_steps) / max(
                 1, self.total_steps - self.warmup_steps
             )
-            self.optimizer.lr = (
-                self.eta_min
-                + 0.5 * (self.base_lr - self.eta_min)
-                * (1 + math.cos(math.pi * progress))
+            self.optimizer.lr = self.eta_min + 0.5 * (self.base_lr - self.eta_min) * (
+                1 + math.cos(math.pi * progress)
             )

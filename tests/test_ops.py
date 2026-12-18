@@ -1,17 +1,20 @@
 """Numerical gradient checking for every differentiable operation."""
 
+import os
+import sys
+
 import numpy as np
 import pytest
-import sys, os
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from neuralforge.tensor import Tensor
 from neuralforge import ops
-
+from neuralforge.tensor import Tensor
 
 # ---------------------------------------------------------------------------
 # Gradient-check utility
 # ---------------------------------------------------------------------------
+
 
 def gradient_check(fn, inputs, eps=1e-7, rtol=1e-5):
     """Compare autograd analytical gradients with finite-difference numerical
@@ -64,6 +67,7 @@ def gradient_check(fn, inputs, eps=1e-7, rtol=1e-5):
 # Tests
 # ---------------------------------------------------------------------------
 
+
 class TestArithmetic:
     def test_add(self):
         a = Tensor(np.random.randn(3, 4), requires_grad=True)
@@ -101,7 +105,7 @@ class TestArithmetic:
 
     def test_pow(self):
         a = Tensor(np.random.rand(3, 4) + 0.1, requires_grad=True)
-        gradient_check(lambda a: a ** 2.5, [a])
+        gradient_check(lambda a: a**2.5, [a])
 
 
 class TestMatmul:

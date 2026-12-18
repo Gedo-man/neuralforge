@@ -1,6 +1,7 @@
 """Fully-connected (linear / dense) layer."""
 
 import numpy as np
+
 from ..tensor import Tensor
 from .module import Module, Parameter
 
@@ -11,13 +12,9 @@ class Linear(Module):
     def __init__(self, in_features, out_features, bias=True):
         super().__init__()
         k = 1.0 / np.sqrt(in_features)
-        self.weight = Parameter(
-            Tensor(np.random.uniform(-k, k, (out_features, in_features)))
-        )
+        self.weight = Parameter(Tensor(np.random.uniform(-k, k, (out_features, in_features))))
         if bias:
-            self.bias = Parameter(
-                Tensor(np.random.uniform(-k, k, (out_features,)))
-            )
+            self.bias = Parameter(Tensor(np.random.uniform(-k, k, (out_features,))))
         else:
             self.bias = None
 
@@ -28,6 +25,8 @@ class Linear(Module):
         return out
 
     def __repr__(self):
-        return (f"Linear(in_features={self.weight.shape[1]}, "
-                f"out_features={self.weight.shape[0]}, "
-                f"bias={self.bias is not None})")
+        return (
+            f"Linear(in_features={self.weight.shape[1]}, "
+            f"out_features={self.weight.shape[0]}, "
+            f"bias={self.bias is not None})"
+        )

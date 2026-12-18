@@ -1,6 +1,7 @@
 """Loss functions."""
 
 import numpy as np
+
 from ..tensor import Tensor
 from .module import Module
 
@@ -23,7 +24,7 @@ class CrossEntropyLoss(Module):
         log_probs = logits.log_softmax(axis=-1)
 
         N = logits.shape[0]
-        nll = log_probs[np.arange(N), targets]   # (N,)
+        nll = log_probs[np.arange(N), targets]  # (N,)
         loss = nll.sum() * (-1.0 / N)
         return loss
 

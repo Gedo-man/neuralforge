@@ -1,6 +1,7 @@
 """Base Module, Parameter, and Sequential container."""
 
 import numpy as np
+
 from ..tensor import Tensor
 
 

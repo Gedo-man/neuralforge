@@ -6,18 +6,21 @@ Optimizer    : SGD  lr=0.01  momentum=0.9
 Target       : > 97 % test accuracy in 10 epochs
 """
 
-import sys, os, time
+import os
+import sys
+import time
+
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from neuralforge.tensor import Tensor
-from neuralforge.nn import Linear, ReLU, Sequential, CrossEntropyLoss, Module
-from neuralforge.optim import SGD
 from neuralforge.data import DataLoader, load_mnist
-
+from neuralforge.nn import CrossEntropyLoss, Linear, Module, ReLU, Sequential
+from neuralforge.optim import SGD
+from neuralforge.tensor import Tensor
 
 # ---- model ----
+
 
 class MLP(Module):
     def __init__(self):
@@ -34,6 +37,7 @@ class MLP(Module):
 
 # ---- helpers ----
 
+
 def accuracy(model, x, y, batch_size=512):
     model.eval()
     correct = 0
@@ -47,6 +51,7 @@ def accuracy(model, x, y, batch_size=512):
 
 
 # ---- main ----
+
 
 def main():
     np.random.seed(42)
@@ -83,8 +88,10 @@ def main():
         dt = time.time() - t0
         avg_loss = epoch_loss / n_batches
         test_acc = accuracy(model, x_test, y_test)
-        print(f"Epoch {epoch:2d}/{epochs}  loss={avg_loss:.4f}  "
-              f"test_acc={test_acc:.4f}  time={dt:.1f}s")
+        print(
+            f"Epoch {epoch:2d}/{epochs}  loss={avg_loss:.4f}  "
+            f"test_acc={test_acc:.4f}  time={dt:.1f}s"
+        )
 
     print(f"\nFinal test accuracy: {accuracy(model, x_test, y_test):.4f}")
 

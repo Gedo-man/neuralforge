@@ -5,14 +5,17 @@ or fine-tuning), importing PyTorch weights into NeuralForge (for analysis),
 and running automated numerical comparisons between the two frameworks.
 """
 
-import numpy as np
 from dataclasses import dataclass, field
+
+import numpy as np
+
 from ..tensor import Tensor
 
 
 @dataclass
 class NumericalComparisonReport:
     """Results of comparing NeuralForge vs PyTorch outputs."""
+
     forward_max_diff: float = 0.0
     forward_mean_diff: float = 0.0
     backward_max_diff: dict = field(default_factory=dict)
@@ -22,13 +25,13 @@ class NumericalComparisonReport:
 
     def summary(self):
         status = "PASS" if self.forward_pass and self.backward_pass else "FAIL"
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print(f"  Numerical Comparison Report  [{status}]")
-        print(f"{'='*60}")
+        print(f"{'=' * 60}")
         print(f"  Forward  max abs diff : {self.forward_max_diff:.2e}")
         print(f"  Forward  mean abs diff: {self.forward_mean_diff:.2e}")
         if self.backward_max_diff:
-            print(f"  Backward diffs:")
+            print("  Backward diffs:")
             for name, diff in self.backward_max_diff.items():
                 m = self.backward_mean_diff.get(name, 0.0)
                 ok = "OK" if diff < 1e-5 else "MISMATCH"
@@ -37,21 +40,24 @@ class NumericalComparisonReport:
         bwd = "PASS" if self.backward_pass else "FAIL"
         print(f"  Forward parity:  {fwd}")
         print(f"  Backward parity: {bwd}")
-        print(f"{'='*60}\n")
+        print(f"{'=' * 60}\n")
 
 
 def _check_torch():
     try:
         import torch
+
         return torch
     except ImportError:
-        raise ImportError("PyTorch is required for bridge functions. "
-                          "Install with: pip install torch")
+        raise ImportError(
+            "PyTorch is required for bridge functions. Install with: pip install torch"
+        )
 
 
 # ---------------------------------------------------------------------------
 # Export NeuralForge -> PyTorch
 # ---------------------------------------------------------------------------
+
 
 def to_pytorch(nf_model, pt_model):
     """Copy weights from a NeuralForge model into a PyTorch model.
@@ -85,12 +91,13 @@ def to_pytorch(nf_model, pt_model):
 # Import PyTorch -> NeuralForge
 # ---------------------------------------------------------------------------
 
+
 def from_pytorch(pt_model, nf_model):
     """Copy weights from a PyTorch model into a NeuralForge model.
 
     Returns a list of matched parameter names.
     """
-    torch = _check_torch()
+    _check_torch()
     matched = []
 
     nf_params = dict(nf_model.named_parameters())
@@ -111,6 +118,7 @@ def from_pytorch(pt_model, nf_model):
 # ---------------------------------------------------------------------------
 # Forward parity comparison
 # ---------------------------------------------------------------------------
+
 
 def compare_forward(nf_model, pt_model, input_np, atol=1e-6):
     """Run the same input through both models and compare outputs.
@@ -147,8 +155,10 @@ def compare_forward(nf_model, pt_model, input_np, atol=1e-6):
 # Backward parity comparison
 # ---------------------------------------------------------------------------
 
-def compare_backward(nf_model, pt_model, input_np, target_np,
-                     nf_loss_fn, pt_loss_fn, atol_fwd=1e-6, atol_bwd=1e-5):
+
+def compare_backward(
+    nf_model, pt_model, input_np, target_np, nf_loss_fn, pt_loss_fn, atol_fwd=1e-6, atol_bwd=1e-5
+):
     """Run forward + backward on both models and compare all gradients.
 
     Parameters

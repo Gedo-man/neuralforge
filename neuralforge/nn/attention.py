@@ -1,9 +1,10 @@
 """Multi-head scaled dot-product attention."""
 
 import numpy as np
+
 from ..tensor import Tensor
-from .module import Module
 from .linear import Linear
+from .module import Module
 
 
 class MultiHeadAttention(Module):
@@ -46,8 +47,8 @@ class MultiHeadAttention(Module):
                 mask = Tensor(mask)
             scores = scores + mask
 
-        attn = scores.softmax(axis=-1)                       # (B, H, T, T)
-        out = attn @ v                                       # (B, H, T, d_k)
+        attn = scores.softmax(axis=-1)  # (B, H, T, T)
+        out = attn @ v  # (B, H, T, d_k)
 
         out = out.transpose(0, 2, 1, 3).reshape(B, T, self.d_model)
         return self.W_o(out)

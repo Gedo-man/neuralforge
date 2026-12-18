@@ -1,6 +1,7 @@
 """Batch Normalization and Layer Normalization with custom backward."""
 
 import numpy as np
+
 from ..tensor import Tensor
 from .module import Module, Parameter
 
@@ -32,8 +33,9 @@ class BatchNorm1d(Module):
         out_data = self.weight.data * x_hat + self.bias.data
 
         rg = x.requires_grad or self.weight.requires_grad or self.bias.requires_grad
-        out = Tensor(out_data, requires_grad=rg,
-                     _parents=(x, self.weight, self.bias), _op="batchnorm1d")
+        out = Tensor(
+            out_data, requires_grad=rg, _parents=(x, self.weight, self.bias), _op="batchnorm1d"
+        )
 
         if out.requires_grad:
             N = x.data.shape[0]
@@ -49,9 +51,7 @@ class BatchNorm1d(Module):
                 if x.requires_grad:
                     dx_hat = dy * self.weight.data
                     gx = (1.0 / (N * std)) * (
-                        N * dx_hat
-                        - dx_hat.sum(axis=0)
-                        - x_hat * (dx_hat * x_hat).sum(axis=0)
+                        N * dx_hat - dx_hat.sum(axis=0) - x_hat * (dx_hat * x_hat).sum(axis=0)
                     )
                     x.grad = gx if x.grad is None else x.grad + gx
 
@@ -95,8 +95,9 @@ class BatchNorm2d(Module):
         out_data = gamma * x_hat + beta
 
         rg = x.requires_grad or self.weight.requires_grad or self.bias.requires_grad
-        out = Tensor(out_data, requires_grad=rg,
-                     _parents=(x, self.weight, self.bias), _op="batchnorm2d")
+        out = Tensor(
+            out_data, requires_grad=rg, _parents=(x, self.weight, self.bias), _op="batchnorm2d"
+        )
 
         if out.requires_grad:
             N, C, H, W = x.data.shape
@@ -147,8 +148,9 @@ class LayerNorm(Module):
         out_data = self.weight.data * x_hat + self.bias.data
 
         rg = x.requires_grad or self.weight.requires_grad or self.bias.requires_grad
-        out = Tensor(out_data, requires_grad=rg,
-                     _parents=(x, self.weight, self.bias), _op="layernorm")
+        out = Tensor(
+            out_data, requires_grad=rg, _parents=(x, self.weight, self.bias), _op="layernorm"
+        )
 
         if out.requires_grad:
             m = 1

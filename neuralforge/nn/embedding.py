@@ -1,8 +1,9 @@
 """Embedding lookup table."""
 
 import numpy as np
-from ..tensor import Tensor
+
 from .. import ops
+from ..tensor import Tensor
 from .module import Module, Parameter
 
 
@@ -13,9 +14,7 @@ class Embedding(Module):
         super().__init__()
         self.num_embeddings = num_embeddings
         self.embedding_dim = embedding_dim
-        self.weight = Parameter(
-            Tensor(np.random.randn(num_embeddings, embedding_dim) * 0.02)
-        )
+        self.weight = Parameter(Tensor(np.random.randn(num_embeddings, embedding_dim) * 0.02))
 
     def forward(self, x):
         if isinstance(x, Tensor):

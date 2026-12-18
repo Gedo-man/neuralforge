@@ -9,15 +9,15 @@ These are the metrics that separate a tutorial from a systems research project.
 """
 
 import numpy as np
-from ..tensor import Tensor
 
+from ..tensor import Tensor
 
 # ---------------------------------------------------------------------------
 # 1. Gradient Noise Scale (McCandlish et al., 2018)
 # ---------------------------------------------------------------------------
 
-def gradient_noise_scale(model, loss_fn, x, y, small_batch=16, large_batch=None,
-                         n_samples=10):
+
+def gradient_noise_scale(model, loss_fn, x, y, small_batch=16, large_batch=None, n_samples=10):
     """Estimate the gradient noise scale B_noise = tr(Σ) / |G|².
 
     B_noise is the "critical batch size" — the batch size at which the
@@ -64,8 +64,7 @@ def gradient_noise_scale(model, loss_fn, x, y, small_batch=16, large_batch=None,
         logits = model(Tensor(x[idx_s]))
         loss = loss_fn(logits, y[idx_s])
         loss.backward()
-        g_s = np.concatenate([p.grad.ravel() for p in model.parameters()
-                              if p.grad is not None])
+        g_s = np.concatenate([p.grad.ravel() for p in model.parameters() if p.grad is not None])
         small_grad_norms_sq.append(float(np.dot(g_s, g_s)))
 
         # large batch gradient
@@ -74,8 +73,7 @@ def gradient_noise_scale(model, loss_fn, x, y, small_batch=16, large_batch=None,
         logits = model(Tensor(x[idx_l]))
         loss = loss_fn(logits, y[idx_l])
         loss.backward()
-        g_l = np.concatenate([p.grad.ravel() for p in model.parameters()
-                              if p.grad is not None])
+        g_l = np.concatenate([p.grad.ravel() for p in model.parameters() if p.grad is not None])
         large_grad_norms_sq.append(float(np.dot(g_l, g_l)))
 
     E_gs_sq = np.mean(small_grad_norms_sq)
@@ -100,6 +98,7 @@ def gradient_noise_scale(model, loss_fn, x, y, small_batch=16, large_batch=None,
 # ---------------------------------------------------------------------------
 # 2. Neural Collapse Metrics (Papyan et al., 2020)
 # ---------------------------------------------------------------------------
+
 
 def neural_collapse_metrics(model, x, y, n_classes, feature_extractor=None):
     """Measure the four manifestations of neural collapse (NC1-NC4).
@@ -139,7 +138,7 @@ def neural_collapse_metrics(model, x, y, n_classes, feature_extractor=None):
     class_counts = np.zeros(n_classes)
 
     for c in range(n_classes):
-        mask = (y == c)
+        mask = y == c
         if mask.sum() == 0:
             continue
         fc = features[mask]
@@ -174,7 +173,7 @@ def neural_collapse_metrics(model, x, y, n_classes, feature_extractor=None):
     etf_ideal = np.eye(K) - np.ones((K, K)) / K
     etf_ideal = etf_ideal / np.linalg.norm(etf_ideal[0])  # normalize
     cos_ideal = np.eye(K) * 1.0 + (1 - np.eye(K)) * (-1.0 / (K - 1))
-    nc2 = float(np.linalg.norm(cos_matrix - cos_ideal, 'fro') / K)
+    nc2 = float(np.linalg.norm(cos_matrix - cos_ideal, "fro") / K)
 
     # --- NC3: Classifier-feature alignment ---
     # Check if last layer weights align with class means
@@ -189,9 +188,9 @@ def neural_collapse_metrics(model, x, y, n_classes, feature_extractor=None):
             alignment = np.diag(w_normalized @ m_normalized.T)
             nc3 = float(1.0 - np.mean(alignment))
         else:
-            nc3 = float('nan')
+            nc3 = float("nan")
     else:
-        nc3 = float('nan')
+        nc3 = float("nan")
 
     # --- NC4: Nearest class-mean decision rule ---
     # What fraction of predictions match nearest class-mean?
@@ -231,6 +230,7 @@ def _extract_penultimate(model, x):
     last_linear = None
     for name, mod in _iter_modules(model):
         from ..nn.linear import Linear
+
         if isinstance(mod, Linear):
             last_linear = mod
 
@@ -278,6 +278,7 @@ def _iter_modules(model):
 # ---------------------------------------------------------------------------
 # 3. Effective Rank (Roy & Vetterli, 2007)
 # ---------------------------------------------------------------------------
+
 
 def effective_rank(matrix):
     """Compute effective rank of a matrix via Shannon entropy of singular values.

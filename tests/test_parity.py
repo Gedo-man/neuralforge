@@ -3,9 +3,12 @@
 Requires PyTorch installed (reference only).
 """
 
+import os
+import sys
+
 import numpy as np
 import pytest
-import sys, os
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 torch = pytest.importorskip("torch")  # skip if torch is not installed
@@ -24,6 +27,7 @@ def _to_torch(arr, requires_grad=True):
 
 # ---- forward parity ----
 
+
 class TestForwardParity:
     def test_linear(self):
         np.random.seed(0)
@@ -39,7 +43,9 @@ class TestForwardParity:
         x_pt = _to_torch(x_np)
         out_pt = torch.nn.functional.linear(x_pt, _to_torch(w_np), _to_torch(b_np)).detach().numpy()
 
-        assert np.allclose(out_nf, out_pt, atol=1e-6), f"Max diff: {np.max(np.abs(out_nf - out_pt))}"
+        assert np.allclose(out_nf, out_pt, atol=1e-6), (
+            f"Max diff: {np.max(np.abs(out_nf - out_pt))}"
+        )
 
     def test_softmax(self):
         np.random.seed(1)
@@ -69,6 +75,7 @@ class TestForwardParity:
 
 
 # ---- backward parity ----
+
 
 class TestBackwardParity:
     def test_linear_backward(self):

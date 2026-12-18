@@ -1,129 +1,34 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "neuralforge"
-version = "0.3.0"
-description = "Research-grade automatic differentiation engine and deep learning framework"
+version = "0.4.0.dev0"
+description = "A reverse-mode autograd engine and small neural-network library written in NumPy"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
-authors = [
-    {name = "Your Name", email = "your.email@example.com"}
-]
-keywords = ["deep-learning", "autograd", "neural-networks", "pytorch", "research", "transformers"]
-classifiers = [
-    "Development Status :: 4 - Beta",
-    "Intended Audience :: Science/Research",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Topic :: Scientific/Engineering :: Artificial Intelligence",
-]
-
-dependencies = [
-    "numpy>=1.24.0,<2.0.0",
-    "scipy>=1.10.0",
-    "matplotlib>=3.7.0",
-    "tqdm>=4.65.0",
-    "requests>=2.28.0",
-]
+license = { text = "MIT" }
+dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
-dev = [
-    "pytest>=7.3.0",
-    "pytest-cov>=4.1.0",
-    "ruff>=0.1.0",
-    "black>=23.0.0",
-    "isort>=5.12.0",
-    "mypy>=1.4.0",
-    "pre-commit>=3.3.0",
-]
-mlops = [
-    "mlflow>=2.8.0",
-    "wandb>=0.15.0",
-]
-validation = [
-    "torch>=2.0.0",
-]
-jupyter = [
-    "jupyter>=1.0.0",
-    "ipywidgets>=8.0.0",
-]
-all = [
-    "neuralforge[dev,mlops,validation,jupyter]",
-]
+viz = ["matplotlib>=3.7"]
+dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.6", "torch>=2.1"]
 
-[project.urls]
-Homepage = "https://github.com/yourusername/neuralforge"
-Documentation = "https://github.com/yourusername/neuralforge/blob/main/README.md"
-Repository = "https://github.com/yourusername/neuralforge"
-"Bug Tracker" = "https://github.com/yourusername/neuralforge/issues"
-
-[tool.setuptools]
-packages = ["neuralforge"]
+[tool.setuptools.packages.find]
+include = ["neuralforge*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-python_files = "test_*.py"
-python_functions = "test_*"
-addopts = "-v --cov=neuralforge --cov-report=term-missing --cov-report=html"
-filterwarnings = [
-    "ignore::DeprecationWarning",
-]
-
-[tool.black]
-line-length = 100
-target-version = ["py310"]
-include = '\.pyi?$'
-exclude = '''
-/(
-    \.git
-  | \.venv
-  | build
-  | dist
-)/
-'''
-
-[tool.isort]
-profile = "black"
-line_length = 100
-multi_line_output = 3
-include_trailing_comma = true
-force_grid_wrap = 0
-use_parentheses = true
-ensure_newline_before_comments = true
 
 [tool.ruff]
 line-length = 100
 target-version = "py310"
-select = [
-    "E",  # pycodestyle errors
-    "W",  # pycodestyle warnings
-    "F",  # pyflakes
-    "I",  # isort
-    "C",  # flake8-comprehensions
-    "B",  # flake8-bugbear
-]
-ignore = [
-    "E501",  # line too long (handled by black)
-    "B008",  # do not perform function calls in argument defaults
-    "C901",  # too complex
-]
-exclude = [
-    ".git",
-    ".venv",
-    "__pycache__",
-    "build",
-    "dist",
-]
 
-[tool.mypy]
-python_version = "3.10"
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = false
-ignore_missing_imports = true
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"tests/*" = ["E402"]

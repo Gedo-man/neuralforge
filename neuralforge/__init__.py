@@ -6,14 +6,7 @@ and benchmark infrastructure for studying optimisation dynamics and
 framework-level systems behaviour.
 """
 
+from . import analysis, bridge, data, experiments, nn, ops, optim, viz
 from .tensor import Tensor
-from . import ops
-from . import nn
-from . import optim
-from . import data
-from . import analysis
-from . import viz
-from . import bridge
-from . import experiments
 
 __version__ = "0.3.0"

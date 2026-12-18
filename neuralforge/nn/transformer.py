@@ -1,11 +1,11 @@
 """Transformer decoder block (pre-norm architecture)."""
 
-from .module import Module, Sequential
-from .linear import Linear
-from .normalization import LayerNorm
-from .attention import MultiHeadAttention
 from .activations import GELU
+from .attention import MultiHeadAttention
 from .dropout import Dropout
+from .linear import Linear
+from .module import Module, Sequential
+from .normalization import LayerNorm
 
 
 class TransformerBlock(Module):
@@ -40,5 +40,6 @@ class TransformerBlock(Module):
         return x
 
     def __repr__(self):
-        return (f"TransformerBlock(d_model={self.ln1.normalized_shape[0]}, "
-                f"n_heads={self.attn.n_heads})")
+        return (
+            f"TransformerBlock(d_model={self.ln1.normalized_shape[0]}, n_heads={self.attn.n_heads})"
+        )

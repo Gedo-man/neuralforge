@@ -13,6 +13,7 @@ not just *that* it trains. This is the kind of analysis done in
 """
 
 import numpy as np
+
 from ..tensor import Tensor
 
 
@@ -52,9 +53,21 @@ def extract_attention_maps(model, x, mask=None):
         def make_hook(mha_ref, orig_fn):
             def hooked_forward(x_in, mask=None):
                 B, T, _ = x_in.shape
-                q = mha_ref.W_q(x_in).reshape(B, T, mha_ref.n_heads, mha_ref.d_k).transpose(0, 2, 1, 3)
-                k = mha_ref.W_k(x_in).reshape(B, T, mha_ref.n_heads, mha_ref.d_k).transpose(0, 2, 1, 3)
-                v = mha_ref.W_v(x_in).reshape(B, T, mha_ref.n_heads, mha_ref.d_k).transpose(0, 2, 1, 3)
+                q = (
+                    mha_ref.W_q(x_in)
+                    .reshape(B, T, mha_ref.n_heads, mha_ref.d_k)
+                    .transpose(0, 2, 1, 3)
+                )
+                k = (
+                    mha_ref.W_k(x_in)
+                    .reshape(B, T, mha_ref.n_heads, mha_ref.d_k)
+                    .transpose(0, 2, 1, 3)
+                )
+                v = (
+                    mha_ref.W_v(x_in)
+                    .reshape(B, T, mha_ref.n_heads, mha_ref.d_k)
+                    .transpose(0, 2, 1, 3)
+                )
 
                 scale = Tensor(np.array(1.0 / np.sqrt(mha_ref.d_k)))
                 scores = (q @ k.transpose(0, 1, 3, 2)) * scale
@@ -72,6 +85,7 @@ def extract_attention_maps(model, x, mask=None):
                 out = attn @ v
                 out = out.transpose(0, 2, 1, 3).reshape(B, T, mha_ref.d_model)
                 return mha_ref.W_o(out)
+
             return hooked_forward
 
         original_forwards.append(orig)
@@ -120,7 +134,7 @@ def attention_entropy(attn_weights):
     p = np.clip(attn_weights, 1e-30, 1.0)
     ent = -np.sum(p * np.log(p), axis=-1)  # (B, H, T)
 
-    per_position = ent.mean(axis=0)   # (H, T)
+    per_position = ent.mean(axis=0)  # (H, T)
     entropies = per_position.mean(axis=-1)  # (H,)
 
     return entropies, per_position
@@ -197,8 +211,9 @@ def qk_spectral_analysis(model, x, mask=None):
 
         def make_hook(layer_name, mha_ref, orig_fn):
             def hooked_forward(x_in, mask=None):
-                captured_inputs[layer_name] = x_in.data.copy() if hasattr(x_in, 'data') else x_in
+                captured_inputs[layer_name] = x_in.data.copy() if hasattr(x_in, "data") else x_in
                 return orig_fn(x_in, mask=mask)
+
             return hooked_forward
 
         original_forwards.append(orig)
@@ -247,12 +262,14 @@ def qk_spectral_analysis(model, x, mask=None):
                 condition_numbers[h] = sv_pos[0] / sv_pos[-1]
             svd_results.append(sv)
 
-        results.append({
-            "layer_name": name,
-            "effective_ranks": effective_ranks,
-            "condition_numbers": condition_numbers,
-            "singular_values": svd_results,
-        })
+        results.append(
+            {
+                "layer_name": name,
+                "effective_ranks": effective_ranks,
+                "condition_numbers": condition_numbers,
+                "singular_values": svd_results,
+            }
+        )
 
     return results
 
@@ -340,8 +357,7 @@ def full_attention_report(model, x, y=None, loss_fn=None, mask=None, verbose=Tru
             if verbose:
                 print(f"\n  Layer {i}:")
                 for h in range(len(ent)):
-                    print(f"    Head {h}: entropy={ent[h]:.3f}  "
-                          f"sparsity={sparse[h]:.3f}")
+                    print(f"    Head {h}: entropy={ent[h]:.3f}  sparsity={sparse[h]:.3f}")
 
         report["entropy"] = all_entropies
         report["sparsity"] = all_sparsities
@@ -355,9 +371,11 @@ def full_attention_report(model, x, y=None, loss_fn=None, mask=None, verbose=Tru
         if verbose:
             for layer in spectral:
                 print(f"\n  {layer['layer_name']}:")
-                for h in range(len(layer['effective_ranks'])):
-                    print(f"    Head {h}: erank={layer['effective_ranks'][h]:.2f}  "
-                          f"cond={layer['condition_numbers'][h]:.1f}")
+                for h in range(len(layer["effective_ranks"])):
+                    print(
+                        f"    Head {h}: erank={layer['effective_ranks'][h]:.2f}  "
+                        f"cond={layer['condition_numbers'][h]:.1f}"
+                    )
     except Exception as e:
         if verbose:
             print(f"  Spectral analysis failed: {e}")

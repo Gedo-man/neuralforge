@@ -17,8 +17,10 @@ class MaxPool2d(Module):
         return ops.max_pool2d(x, self.kernel_size, self.stride, self.padding)
 
     def __repr__(self):
-        return (f"MaxPool2d(kernel_size={self.kernel_size}, "
-                f"stride={self.stride}, padding={self.padding})")
+        return (
+            f"MaxPool2d(kernel_size={self.kernel_size}, "
+            f"stride={self.stride}, padding={self.padding})"
+        )
 
 
 class AdaptiveAvgPool2d(Module):
@@ -26,7 +28,9 @@ class AdaptiveAvgPool2d(Module):
 
     def __init__(self, output_size):
         super().__init__()
-        self.output_size = output_size if isinstance(output_size, tuple) else (output_size, output_size)
+        self.output_size = (
+            output_size if isinstance(output_size, tuple) else (output_size, output_size)
+        )
 
     def forward(self, x):
         if self.output_size == (1, 1):

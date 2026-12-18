@@ -95,7 +95,7 @@ class SAM:
         norm_sq = 0.0
         for p in self.params:
             if p.grad is not None:
-                norm_sq += np.sum(p.grad ** 2)
+                norm_sq += np.sum(p.grad**2)
         return float(np.sqrt(norm_sq))
 
     def zero_grad(self):
@@ -126,7 +126,7 @@ class SAM:
 
         self.first_step()
 
-        loss_value_sam = closure()
+        closure()
 
         self.second_step()
 

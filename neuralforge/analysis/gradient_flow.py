@@ -6,8 +6,9 @@ gradient signal-to-noise ratio. Because our autograd engine is pure
 Python, we can intercept every gradient at every node.
 """
 
-import numpy as np
 from collections import defaultdict
+
+import numpy as np
 
 
 class GradientFlowTracker:
@@ -24,13 +25,12 @@ class GradientFlowTracker:
 
     def __init__(self, model):
         self.model = model
-        self._history = defaultdict(list)   # name -> list of stat dicts
+        self._history = defaultdict(list)  # name -> list of stat dicts
         self._install_hooks()
 
     def _install_hooks(self):
         """Wrap each parameter's grad accumulation to record statistics."""
         for name, param in self.model.named_parameters():
-            original_backward = param._backward_fn
             param._tracker_name = name
 
     def snapshot(self):
@@ -39,9 +39,14 @@ class GradientFlowTracker:
         for name, param in self.model.named_parameters():
             if param.grad is None:
                 stats[name] = {
-                    "mean": 0.0, "std": 0.0, "abs_mean": 0.0,
-                    "max": 0.0, "min": 0.0, "norm": 0.0,
-                    "zero_frac": 1.0, "shape": param.shape,
+                    "mean": 0.0,
+                    "std": 0.0,
+                    "abs_mean": 0.0,
+                    "max": 0.0,
+                    "min": 0.0,
+                    "norm": 0.0,
+                    "zero_frac": 1.0,
+                    "shape": param.shape,
                 }
             else:
                 g = param.grad
@@ -79,7 +84,7 @@ class GradientFlowTracker:
             elif s["norm"] > warn_explode:
                 issues.append(f"  EXPLODING  {name:40s}  norm={s['norm']:.2e}")
             if s["zero_frac"] > 0.5 and "weight" in name:
-                issues.append(f"  DEAD UNITS {name:40s}  {s['zero_frac']*100:.0f}% zero grads")
+                issues.append(f"  DEAD UNITS {name:40s}  {s['zero_frac'] * 100:.0f}% zero grads")
 
         if issues:
             print("Gradient health warnings:")
@@ -92,6 +97,7 @@ class GradientFlowTracker:
     def gradient_norms(self):
         """Return ordered dict of {layer_name: gradient_norm}."""
         from collections import OrderedDict
+
         stats = self.snapshot()
         return OrderedDict((n, s["norm"]) for n, s in stats.items())
 
@@ -101,8 +107,10 @@ class GradientFlowTracker:
         print(f"{'Layer':<45s} {'Norm':>10s} {'Mean':>10s} {'Std':>10s} {'Max':>10s} {'Dead%':>6s}")
         print("-" * 90)
         for name, s in stats.items():
-            print(f"{name:<45s} {s['norm']:10.2e} {s['mean']:10.2e} "
-                  f"{s['std']:10.2e} {s['max']:10.2e} {s['zero_frac']*100:5.1f}%")
+            print(
+                f"{name:<45s} {s['norm']:10.2e} {s['mean']:10.2e} "
+                f"{s['std']:10.2e} {s['max']:10.2e} {s['zero_frac'] * 100:5.1f}%"
+            )
 
     def history(self, param_name=None):
         """Return the full history of gradient stats across training steps.

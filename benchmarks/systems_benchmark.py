@@ -11,17 +11,21 @@ This produces the "at least one systems-level insight not obvious
 from default PyTorch usage" required by the project spec.
 """
 
-import sys, os, time
+import os
+import sys
+import time
+
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from neuralforge.nn import CrossEntropyLoss, Linear, Module, ReLU, Sequential
 from neuralforge.tensor import Tensor
-from neuralforge.nn import Linear, ReLU, Sequential, CrossEntropyLoss, Module
 
 try:
     import torch
     import torch.nn as pt_nn
+
     HAS_TORCH = True
 except ImportError:
     HAS_TORCH = False
@@ -31,6 +35,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Model definitions (matched architectures)
 # ---------------------------------------------------------------------------
+
 
 class NF_MLP(Module):
     def __init__(self, dims):
@@ -59,6 +64,7 @@ def make_pt_mlp(dims):
 # Benchmark functions
 # ---------------------------------------------------------------------------
 
+
 def bench_forward(model_fn, input_fn, n_iters=50, warmup=5):
     """Time forward pass, return avg ms per iteration."""
     for _ in range(warmup):
@@ -73,15 +79,14 @@ def bench_forward(model_fn, input_fn, n_iters=50, warmup=5):
     return np.mean(times), np.std(times)
 
 
-def bench_backward(model_fn, loss_fn, input_fn, target_fn, zero_grad_fn,
-                   n_iters=30, warmup=3):
+def bench_backward(model_fn, loss_fn, input_fn, target_fn, zero_grad_fn, n_iters=30, warmup=3):
     """Time forward + backward pass, return avg ms per iteration."""
     for _ in range(warmup):
         x, y = input_fn(), target_fn()
         out = model_fn(x)
         loss = loss_fn(out, y)
         zero_grad_fn()
-        if hasattr(loss, 'backward'):
+        if hasattr(loss, "backward"):
             loss.backward()
 
     times = []
@@ -99,6 +104,7 @@ def bench_backward(model_fn, loss_fn, input_fn, target_fn, zero_grad_fn,
 # ---------------------------------------------------------------------------
 # Numerical precision comparison
 # ---------------------------------------------------------------------------
+
 
 def precision_comparison(nf_model, pt_model, x_np):
     """Compare outputs of both models on the same input and weights."""
@@ -125,6 +131,7 @@ def precision_comparison(nf_model, pt_model, x_np):
 # Main benchmark
 # ---------------------------------------------------------------------------
 
+
 def main():
     np.random.seed(42)
     if HAS_TORCH:
@@ -136,9 +143,9 @@ def main():
         {"name": "Large MLP", "dims": [784, 512, 256, 128, 10], "batch": 64},
     ]
 
-    print(f"\n{'='*80}")
+    print(f"\n{'=' * 80}")
     print(f"{'SYSTEMS BENCHMARK: NeuralForge vs PyTorch':^80s}")
-    print(f"{'='*80}\n")
+    print(f"{'=' * 80}\n")
 
     for cfg in configs:
         name, dims, batch = cfg["name"], cfg["dims"], cfg["batch"]
@@ -191,15 +198,15 @@ def main():
             print(f"  PyTorch      fwd+bwd:  {bwd_pt:8.2f} ± {bwd_pt_std:.2f} ms")
             print(f"  Speedup (PT/NF)  fwd:  {speedup_fwd:.1f}x slower")
             print(f"  Speedup (PT/NF)  bwd:  {speedup_bwd:.1f}x slower")
-            print(f"  Numerical precision:")
+            print("  Numerical precision:")
             print(f"    max abs diff:  {prec['max_abs_diff']:.2e}")
             print(f"    mean abs diff: {prec['mean_abs_diff']:.2e}")
             print(f"    relative diff: {prec['relative_diff']:.2e}")
 
     # ---- Insight section ----
-    print(f"\n{'='*80}")
+    print(f"\n{'=' * 80}")
     print("SYSTEMS-LEVEL INSIGHTS")
-    print(f"{'='*80}")
+    print(f"{'=' * 80}")
     print("""
 1. PYTHON OVERHEAD DOMINATES: NeuralForge's autograd spends most time in
    Python object creation (Tensor, closure allocation) rather than actual

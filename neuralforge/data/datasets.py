@@ -1,7 +1,6 @@
 """Dataset downloaders for MNIST, CIFAR-10, and Tiny Shakespeare."""
 
 import gzip
-import hashlib
 import os
 import pickle
 import struct
@@ -31,8 +30,8 @@ _MNIST_URL = "https://storage.googleapis.com/cvdf-datasets/mnist/"
 _MNIST_FILES = {
     "train_images": "train-images-idx3-ubyte.gz",
     "train_labels": "train-labels-idx1-ubyte.gz",
-    "test_images":  "t10k-images-idx3-ubyte.gz",
-    "test_labels":  "t10k-labels-idx1-ubyte.gz",
+    "test_images": "t10k-images-idx3-ubyte.gz",
+    "test_labels": "t10k-labels-idx1-ubyte.gz",
 }
 
 
@@ -62,8 +61,8 @@ def load_mnist(data_dir=None):
 
     x_train = _read_idx_images(os.path.join(data_dir, _MNIST_FILES["train_images"]))
     y_train = _read_idx_labels(os.path.join(data_dir, _MNIST_FILES["train_labels"]))
-    x_test  = _read_idx_images(os.path.join(data_dir, _MNIST_FILES["test_images"]))
-    y_test  = _read_idx_labels(os.path.join(data_dir, _MNIST_FILES["test_labels"]))
+    x_test = _read_idx_images(os.path.join(data_dir, _MNIST_FILES["test_images"]))
+    y_test = _read_idx_labels(os.path.join(data_dir, _MNIST_FILES["test_labels"]))
     return x_train, y_train, x_test, y_test
 
 
