@@ -4,8 +4,7 @@
 const THREE = await import("three").catch(() => null);
 
 export const INK = {
-  grass: 0x6fbf4b, grassDark: 0x57a33c, dirt: 0x9a6d3f, dirtDark: 0x7a5230, sand: 0xe9d6a0, stone: 0xb3ab9b, stoneLight: 0xd0c9b8, stoneDark: 0x857d6f,
-  night: 0x2a3140, steel: 0x7d8894, white: 0xf6f4ec, snow: 0xf3f7fa, leaf: 0x3f9142, pink: 0xeaa5c8, oak: 0x8a5f38,
+  stone: 0xaab4be, stoneLight: 0xd9dfe5, stoneDark: 0x6b7783, night: 0x2a3140, white: 0xffffff, oak: 0x55616d,
   blue: 0x3f9fe0, gold: 0xf5c13d, coral: 0xff7048, skin: 0xe8c4a8, hair: 0x3b2a1a,
 };
 
@@ -109,14 +108,6 @@ export class Stage {
     return g;
   }
 
-  /** Thin wires between pairs of points. */
-  wires(pairs, color, opacity = 0.6) {
-    const points = pairs.flat().map((p) => new THREE.Vector3(...p));
-    const lines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
-    this.scene.add(lines);
-    return lines;
-  }
-
   /** HTML text that follows a point in the scene, so it stays sharp. */
   label(html, at, className = "") {
     const el = document.createElement("div");
@@ -126,25 +117,6 @@ export class Stage {
     const label = { el, at: new THREE.Vector3(...at) };
     this.labels.push(label);
     return label;
-  }
-
-  /** A floating island: grass on top, earth tapering underneath. */
-  island(rx, rz, { depth = 4, keep = () => true } = {}) {
-    for (let x = -rx; x <= rx; x++) {
-      for (let z = -rz; z <= rz; z++) {
-        const edge = Math.hypot(x / rx, z / rz) + (chance(x, z, 3) - 0.5) * 0.14;
-        if (edge > 1 || !keep(x, z)) continue;
-        this.box(x, -0.5, z, 1, 0.5, 1, edge > 0.88 ? INK.sand : chance(x, z) > 0.5 ? INK.grass : INK.grassDark);
-        const deep = Math.max(1, Math.round((1 - edge) * depth + chance(x, z, 9) * 1.2));
-        this.box(x, -0.5 - deep, z, 1, deep, 1, chance(x, z, 5) > 0.5 ? INK.dirt : INK.dirtDark);
-      }
-    }
-  }
-
-  tree(x, z, color = INK.leaf, s = 1) {
-    this.box(x, 0, z, 0.35 * s, 1.1 * s, 0.35 * s, INK.oak);
-    this.box(x, 0.9 * s, z, 1.5 * s, 0.9 * s, 1.5 * s, color);
-    this.box(x, 1.8 * s, z, 0.9 * s, 0.5 * s, 0.9 * s, color);
   }
 
   onFrame(fn) {

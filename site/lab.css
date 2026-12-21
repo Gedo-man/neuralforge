@@ -1,0 +1,47 @@
+/* Only for the interactive parts of this site. The rest is in style.css. */
+.lab { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(17rem, 1fr); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 1.6rem 0 .7rem; }
+.lab .world { min-height: 30rem; border-right: 1px solid var(--line); }
+.panel { padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .85rem; font: .95rem/1.5 var(--sans); }
+.panel p, .panel h3 { margin: 0; }
+@media (max-width: 60rem) { .lab { grid-template-columns: minmax(0, 1fr); } .lab .world { min-height: 20rem; border-right: 0; border-bottom: 1px solid var(--line); } }
+.world { position: relative; overflow: hidden; background: var(--raised); }
+.world canvas { position: absolute; inset: 0; display: block; cursor: grab; touch-action: pan-y; }
+.world canvas:active { cursor: grabbing; }
+.no-3d::after { content: "The 3D view needs WebGL and a network connection. The text and controls work without it."; position: absolute; inset: auto 1rem 1rem; font: .92rem/1.4 var(--sans); color: var(--soft); }
+.tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.tag { position: absolute; left: 0; top: 0; white-space: nowrap; background: #17202af0; color: #fff; border-radius: 3px; font: .85rem/1.3 var(--sans); font-variant-numeric: tabular-nums; padding: .15rem .45rem; text-align: center; }
+.tag b { font-weight: 400; color: #ffd566; display: block; }
+.tag.gold { background: #f5c13d; color: #2c2418; }
+.tag.blue { background: #bfe3fb; color: #12344e; }
+.tag.off { visibility: hidden; }
+.fwd { color: var(--link); font-weight: 600; }
+.bwd { color: #8f5a00; font-weight: 600; }
+:root[data-theme="dark"] .bwd { color: #f5c13d; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; font-family: var(--sans); }
+.control { display: grid; gap: .15rem; font: .95rem/1.4 var(--sans); }
+.control span { display: flex; justify-content: space-between; gap: 1rem; }
+.control output { font-variant-numeric: tabular-nums; font-weight: 600; }
+.control input { width: 100%; }
+.check { display: flex; gap: .5rem; align-items: baseline; font: .95rem/1.4 var(--sans); }
+.say-step { min-height: 9.5rem; }
+.bins { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-family: var(--sans); }
+.bins h3 { font-size: .95rem; margin: 0 0 .3rem; font-family: var(--sans); }
+.bin { border: 1px solid var(--strong-line); border-top: 0; min-height: 12rem; padding: .5rem; display: flex; flex-direction: column-reverse; gap: .3rem; background: var(--raised); }
+.brick { text-align: center; padding: .4rem 0; border-radius: 3px; background: var(--link); color: var(--accent-ink); font-family: var(--mono); }
+.bin.done .brick { background: #f5c13d; color: #2c2418; }
+#sort-code span { display: block; margin: 0 -1.1rem; padding: 0 1.1rem; }
+#sort-code .on { background: var(--mark); }
+.flow.math li { font-size: .95rem; }
+.flow.math b { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.cells { display: inline-grid; gap: 2px; font: .82rem/1 var(--sans); font-variant-numeric: tabular-nums; }
+.cells div { width: 2.1rem; height: 2.1rem; display: grid; place-items: center; background: var(--raised); border: 1px solid var(--line); }
+.cells .hot { background: var(--mark); border-color: #c79a00; }
+.cells .wide { width: 3.1rem; }
+.side { display: flex; flex-wrap: wrap; gap: 1.2rem 2rem; align-items: flex-start; font-family: var(--sans); }
+.side h3 { font: 600 .95rem/1.4 var(--sans); margin: 0 0 .4rem; }
+.plot { width: 100%; display: block; border: 1px solid var(--line); border-radius: 4px; touch-action: none; cursor: crosshair; }
+.pad { width: 17.5rem; height: 17.5rem; border: 1px solid var(--strong-line); border-radius: 4px; background: #000; touch-action: none; cursor: crosshair; display: block; }
+.seen { width: 7rem; height: 7rem; image-rendering: pixelated; background: #000; display: block; }
+.digits button { padding: 0; border: 1px solid var(--strong-line); background: #000 url(images/digits.png) 0 0 / 1000% 100%; width: 2.4rem; height: 2.4rem; cursor: pointer; image-rendering: pixelated; border-radius: 3px; }
+.bars { display: grid; grid-template-columns: 1rem 1fr 3.4rem; gap: .22rem .6rem; align-items: center; font: .92rem/1.3 var(--sans); font-variant-numeric: tabular-nums; min-width: 15rem; flex: 1; }
+.bars i { height: .8rem; background: var(--s1); border-radius: 0 3px 3px 0; min-width: 1px; }

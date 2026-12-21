@@ -66,15 +66,14 @@ stageOrNothing(host, () => {
     const u = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (pz - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
     return Math.hypot(px - ax - (bx - ax) * u, pz - az - (bz - az) * u);
   };
-  stage.island(11, 7);
+  stage.box(0, -0.6, 0, 21, 0.6, 14, INK.stoneLight);
   // roads run where one block was made from another
-  for (let x = -10; x <= 10; x += 0.5) for (let z = -6; z <= 6; z += 0.5) if (ROADS.some(([p, q]) => near(x, z, PLACE[p], PLACE[q]) < 0.42)) stage.box(x, 0, z, 0.5, 0.08, 0.5, (x * 2 + z * 2) % 2 ? INK.sand : 0xd9c48a);
+  for (let x = -10; x <= 10; x += 0.5) for (let z = -6; z <= 6; z += 0.5) if (ROADS.some(([p, q]) => near(x, z, PLACE[p], PLACE[q]) < 0.42)) stage.box(x, 0, z, 0.5, 0.08, 0.5, (x * 2 + z * 2) % 2 ? INK.white : INK.stone);
   for (const n of NAMES) {
     const [x, z] = PLACE[n];
-    stage.box(x, 0, z, 2.4, 0.3, 2.4, INK.stoneLight);
+    stage.box(x, 0, z, 2.4, 0.3, 2.4, INK.stone);
     stage.box(x, 0.3, z, 1.8, 0.75, 1.8, INK.night);
   }
-  for (const [x, z, c, s] of [[-7, -3.6, INK.leaf, 1.1], [-5, -5, INK.pink, 0.9], [3.2, -5, INK.leaf, 1.1], [7.4, 3.4, INK.pink, 1], [-3.2, 5, INK.leaf, 1], [-9.2, -0.8, INK.pink, 0.8]]) stage.tree(x, z, c, s);
   stage.build();
 
   const cubes = {};

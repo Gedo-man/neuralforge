@@ -1,7 +1,7 @@
 """Gradient norm per layer in MLPs of different depth.
 
 Compares no normalization, BatchNorm and LayerNorm at initialization, on random
-data, after one backward pass. Every network uses seed 42. No results are saved.
+data, after one backward pass. experiments/depth_gradients.py saves five seeds.
 """
 
 import os
@@ -24,7 +24,7 @@ def first_and_last(grad_norms):
 
 
 def run_depth_study(
-    input_dim=784, hidden_dim=128, output_dim=10, depths=None, batch_size=64, verbose=True
+    input_dim=784, hidden_dim=128, output_dim=10, depths=None, batch_size=64, seed=42, verbose=True
 ):
     """Run the depth study.
 
@@ -33,6 +33,7 @@ def run_depth_study(
     input_dim, hidden_dim, output_dim : int
     depths : list of int — network depths to test
     batch_size : int
+    seed : int, for the initial weights
 
     Returns
     -------
@@ -59,7 +60,7 @@ def run_depth_study(
             print(f"\n--- Depth {depth} ---")
 
         for norm_type in ["no_norm", "batchnorm", "layernorm"]:
-            np.random.seed(42)
+            np.random.seed(seed)
 
             class DeepMLP(Module):
                 def __init__(self):

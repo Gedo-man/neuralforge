@@ -16,6 +16,7 @@ let trail = [];
 let walking = null;
 
 /* ---------- the valley ---------- */
+const RAMP = [0xcce3fd, 0x9dc8f7, 0x6aabf1, 0x338ced, 0x2370cd, 0x1757ac, 0x0e3d7e]; // low to high error
 const CELL = 0.4;
 const WIDE = 24;
 const groundX = (v) => (v / LAND - 0.5) * WIDE;
@@ -33,24 +34,17 @@ stageOrNothing(host, () => {
       const path = Math.abs(k) <= 1;
       const h = Math.max(0.05, groundY(v) + (path ? 0 : (chance(i, k) - 0.35) * 0.35));
       const high = h / 7.5;
-      const color = path ? (i % 2 ? INK.sand : 0xdcc78d) : high > 0.72 ? INK.snow : high > 0.42 ? (chance(i, k, 2) > 0.5 ? INK.stone : INK.stoneDark) : chance(i, k) > 0.5 ? INK.grass : INK.grassDark;
+      const color = path ? (i % 2 ? 0xffffff : 0xe9eef3) : RAMP[Math.min(RAMP.length - 1, Math.floor(high * RAMP.length))];
       stage.box(x, h - 0.4, z, CELL, 0.4, CELL, color);
-      stage.box(x, -1.4, z, CELL, h + 1, CELL, high > 0.42 ? INK.stoneDark : chance(i, k, 7) > 0.5 ? INK.dirt : INK.dirtDark);
+      stage.box(x, -1.4, z, CELL, h + 1, CELL, INK.stoneDark);
     }
-  }
-  for (const [v, z, c] of [[1.75, -2.4, INK.leaf], [2.35, 2.5, INK.pink], [3.7, -2.6, INK.pink], [4.15, 2.4, INK.leaf], [2.75, -2.7, INK.leaf]]) {
-    const x = groundX(v);
-    const y = groundY(v);
-    stage.box(x, y, z, 0.25, 0.8, 0.25, INK.oak);
-    stage.box(x, y + 0.7, z, 1, 0.7, 1, c);
-    stage.box(x, y + 1.4, z, 0.6, 0.4, 0.6, c);
   }
   // a flag at the lowest point
   stage.box(groundX(3), 0, -0.9, 0.12, 2, 0.12, INK.oak);
   stage.box(groundX(3) + 0.42, 1.4, -0.9, 0.75, 0.5, 0.08, INK.coral);
   stage.build();
 
-  const walker = stage.person(INK.blue);
+  const walker = stage.person(INK.coral);
   const arrow = [0, 1, 2, 3, 4].map(() => stage.mover(0.3, 0.16, 0.3, INK.gold, { glow: true }));
   const marks = Array.from({ length: 24 }, () => stage.mover(0.22, 0.22, 0.22, INK.coral, { glow: true }));
   const here = stage.label("", [0, 0, 0]);
