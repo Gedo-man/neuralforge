@@ -23,8 +23,9 @@ class BatchNorm1d(Module):
         if self.training:
             mean = x.data.mean(axis=0)
             var = x.data.var(axis=0)
+            unbiased_var = x.data.var(axis=0, ddof=1)  # what PyTorch keeps for evaluation
             self.running_mean = (1 - self.momentum) * self.running_mean + self.momentum * mean
-            self.running_var = (1 - self.momentum) * self.running_var + self.momentum * var
+            self.running_var = (1 - self.momentum) * self.running_var + self.momentum * unbiased_var
         else:
             mean, var = self.running_mean, self.running_var
 
@@ -39,6 +40,7 @@ class BatchNorm1d(Module):
 
         if out.requires_grad:
             N = x.data.shape[0]
+            training = self.training
 
             def _backward():
                 dy = out.grad
@@ -50,9 +52,12 @@ class BatchNorm1d(Module):
                     self.bias.grad = gb if self.bias.grad is None else self.bias.grad + gb
                 if x.requires_grad:
                     dx_hat = dy * self.weight.data
-                    gx = (1.0 / (N * std)) * (
-                        N * dx_hat - dx_hat.sum(axis=0) - x_hat * (dx_hat * x_hat).sum(axis=0)
-                    )
+                    if training:
+                        gx = (1.0 / (N * std)) * (
+                            N * dx_hat - dx_hat.sum(axis=0) - x_hat * (dx_hat * x_hat).sum(axis=0)
+                        )
+                    else:  # mean and variance are constants
+                        gx = dx_hat / std
                     x.grad = gx if x.grad is None else x.grad + gx
 
             out._backward_fn = _backward
@@ -80,8 +85,9 @@ class BatchNorm2d(Module):
         if self.training:
             mean = x.data.mean(axis=reduce_axes)
             var = x.data.var(axis=reduce_axes)
+            unbiased_var = x.data.var(axis=reduce_axes, ddof=1)
             self.running_mean = (1 - self.momentum) * self.running_mean + self.momentum * mean
-            self.running_var = (1 - self.momentum) * self.running_var + self.momentum * var
+            self.running_var = (1 - self.momentum) * self.running_var + self.momentum * unbiased_var
         else:
             mean, var = self.running_mean, self.running_var
 
@@ -102,6 +108,7 @@ class BatchNorm2d(Module):
         if out.requires_grad:
             N, C, H, W = x.data.shape
             m = N * H * W
+            training = self.training
 
             def _backward():
                 dy = out.grad
@@ -113,11 +120,14 @@ class BatchNorm2d(Module):
                     self.bias.grad = gb if self.bias.grad is None else self.bias.grad + gb
                 if x.requires_grad:
                     dx_hat = dy * gamma
-                    gx = (1.0 / (m * std)) * (
-                        m * dx_hat
-                        - dx_hat.sum(axis=reduce_axes, keepdims=True)
-                        - x_hat * (dx_hat * x_hat).sum(axis=reduce_axes, keepdims=True)
-                    )
+                    if training:
+                        gx = (1.0 / (m * std)) * (
+                            m * dx_hat
+                            - dx_hat.sum(axis=reduce_axes, keepdims=True)
+                            - x_hat * (dx_hat * x_hat).sum(axis=reduce_axes, keepdims=True)
+                        )
+                    else:  # mean and variance are constants
+                        gx = dx_hat / std
                     x.grad = gx if x.grad is None else x.grad + gx
 
             out._backward_fn = _backward

@@ -102,5 +102,4 @@ batch ──► model(x)          builds the graph: Linear → ReLU → Linear �
 
 - CPU only and float64 by default, so it is far slower than PyTorch. It is meant for understanding, not speed.
 - No double-backward, so Hessian products use finite differences rather than exact second derivatives.
-- PyTorch parity tests cover linear layers, cross-entropy, softmax, ReLU, sigmoid and GELU only.
-- Optimizers, normalization, pooling, dropout, attention layers and most analysis tools have no tests of their numbers yet.
+- Gradient flow, neural collapse, gradient noise scale, the plots and the example scripts have no tests of their numbers yet.

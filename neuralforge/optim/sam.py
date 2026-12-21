@@ -59,11 +59,7 @@ class SAM:
                 self._perturbations[i] = np.zeros_like(p.data)
                 continue
 
-            grad = p.grad.copy()
-            if self.weight_decay > 0:
-                grad = grad + self.weight_decay * p.data
-
-            e_w = grad * scale
+            e_w = p.grad * scale
             self._perturbations[i] = e_w
             p.data = p.data + e_w
 
