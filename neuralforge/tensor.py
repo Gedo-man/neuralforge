@@ -87,17 +87,22 @@ class Tensor:
 
         self.grad = grad if self.grad is None else self.grad + grad
 
+        # Depth-first post-order walk with an explicit stack, so graph depth is
+        # limited by memory rather than Python's recursion limit.
         topo = []
-        visited = set()
-
-        def _build_topo(tensor):
-            if id(tensor) not in visited:
-                visited.add(id(tensor))
-                for parent in tensor._parents:
-                    _build_topo(parent)
+        visited = {id(self)}
+        stack = [(self, iter(self._parents))]
+        while stack:
+            tensor, parents = stack[-1]
+            for parent in parents:
+                if id(parent) not in visited:
+                    visited.add(id(parent))
+                    stack.append((parent, iter(parent._parents)))
+                    break
+            else:
+                # Every parent is already in topo, so this tensor can follow them.
                 topo.append(tensor)
-
-        _build_topo(self)
+                stack.pop()
 
         for tensor in reversed(topo):
             if tensor._backward_fn is not None:

@@ -39,6 +39,7 @@ ENV/
 
 # Testing
 .pytest_cache/
+.ruff_cache/
 .coverage
 htmlcov/
 .tox/
@@ -51,9 +52,16 @@ wandb/
 mlruns/
 data_cache/
 *.ckpt
+*.pt
 *.pth
 
 # Environment
 .env
 .env.local
 *.log
+
+# Local AI-agent config (kept on disk, never pushed)
+.agents/
+.codex/
+.openai/
+.claude/
