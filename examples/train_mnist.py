@@ -2,7 +2,7 @@
 """Train a 2-layer MLP on MNIST using NeuralForge.
 
 Architecture : 784 -> 256 -> 10  (ReLU activation)
-Optimizer    : SGD  lr=0.01  momentum=0.9
+Optimizer    : SGD  lr=0.1  momentum=0.9
 Target       : > 97 % test accuracy in 10 epochs
 """
 

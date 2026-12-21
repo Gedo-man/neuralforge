@@ -1,9 +1,7 @@
-"""Gradient flow analysis — the thing you CAN'T easily do in PyTorch.
+"""Per-parameter gradient statistics: norm, mean, spread and share of zeros.
 
-Instruments the backward pass to track gradient statistics per layer,
-detect vanishing/exploding gradients, find dead neurons, and measure
-gradient signal-to-noise ratio. Because our autograd engine is pure
-Python, we can intercept every gradient at every node.
+Reads each parameter's `.grad` after `backward()`, to spot vanishing or
+exploding gradients and weights that receive no gradient.
 """
 
 from collections import defaultdict
@@ -12,7 +10,7 @@ import numpy as np
 
 
 class GradientFlowTracker:
-    """Hooks into NeuralForge's backward pass to record per-layer gradient stats.
+    """Record gradient statistics for each parameter after `backward()`.
 
     Usage
     -----
@@ -123,9 +121,9 @@ class GradientFlowTracker:
         return dict(self._history)
 
     def signal_to_noise(self):
-        """Gradient signal-to-noise ratio per layer (higher = more stable training).
+        """Mean absolute gradient divided by its standard deviation, per parameter.
 
-        Computed as abs_mean / std. Low SNR means the gradient direction is noisy.
+        The spread is across the entries of one gradient, not across batches.
         """
         stats = self.snapshot()
         snr = {}

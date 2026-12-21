@@ -2,16 +2,12 @@
 
 SAM seeks parameters that lie in neighborhoods having uniformly low loss
 rather than parameters that only minimize the loss at a single point.
-This finds flatter minima, which empirically generalize better.
+Foret et al. report better generalization; this repo has not measured it.
 
 The update:
   1. Ascent:  ε(θ) = ρ · ∇L(θ) / ||∇L(θ)||   (step toward steepest loss increase)
   2. Compute gradient at the perturbed point: ∇L(θ + ε)
   3. Descent: θ ← θ - lr · ∇L(θ + ε)          (descend from the worst-case point)
-
-The key insight: by computing gradients at the *worst nearby point*, SAM's
-gradient points away from sharp regions of the loss landscape, steering
-toward flat minima.
 
 Mathematical note: This implements the first-order approximation to
   min_θ max_{||ε|| ≤ ρ} L(θ + ε);

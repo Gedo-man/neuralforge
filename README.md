@@ -4,7 +4,7 @@ A reverse-mode automatic differentiation engine and a small neural-network libra
 
 It does what `loss.backward()` does in PyTorch, with every gradient derived by hand, so the whole training stack can be read and checked line by line.
 
-> **Status: being rebuilt.** The autograd core, layers and optimizers work and are tested. No training or sharpness result has been logged yet; any accuracy number in an example script is a target, not a measurement.
+> **Status: being rebuilt.** The autograd core and most operations are tested. Optimizers, normalization, pooling, dropout, the attention layer and most analysis tools have no tests yet. No training or sharpness result has been logged yet; any accuracy number in an example script is a target, not a measurement.
 
 ## What is in it
 
@@ -40,7 +40,7 @@ print(x.grad)          # [4. 6.]  (dy/dx = 2x)
 ## How correctness is checked
 
 - **Gradient checks** (`tests/test_ops.py`): every tested op's hand-written gradient is compared with a finite-difference estimate.
-- **PyTorch parity** (`tests/test_parity.py`): forward and backward outputs of linear layers and cross-entropy match PyTorch. Conv, attention and SAM are not covered yet.
+- **PyTorch parity** (`tests/test_parity.py`): linear layers, cross-entropy, softmax, ReLU, sigmoid and GELU match PyTorch. Convolution has gradient checks but no PyTorch comparison.
 
 ## License
 

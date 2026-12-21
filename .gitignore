@@ -51,6 +51,7 @@ runs/
 wandb/
 mlruns/
 data_cache/
+benchmarks/figures/
 *.ckpt
 *.pt
 *.pth

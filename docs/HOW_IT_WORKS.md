@@ -65,7 +65,7 @@ A slow walkthrough with a worked example: [BACKWARD.md](BACKWARD.md).
 
 `Parameter` is a `Tensor` with `requires_grad=True`. `Module.__setattr__` notices when you assign a `Parameter` or a child `Module` to an attribute and records it. `parameters()` then walks the tree and returns every weight, which is what an optimizer needs. This mirrors `torch.nn.Module`.
 
-Layers in `nn/` are compositions of ops: `Linear` is `x @ W + b`; `LayerNorm` is a mean, a variance and a scale; `MultiHeadAttention` is matrix multiplies, a scaled softmax and a reshape into heads. Because they are built from differentiable ops, they need no backward code of their own.
+Most layers in `nn/` are compositions of ops: `Linear` is `x @ W^T + b`, and `MultiHeadAttention` is matrix multiplies, a scaled softmax and a reshape into heads. These need no backward code of their own. `BatchNorm`, `LayerNorm` and `Dropout` do: their gradients are written by hand in the layer.
 
 ## 6. Optimizers: turning gradients into updates
 
@@ -73,7 +73,7 @@ Layers in `nn/` are compositions of ops: `Linear` is `x @ W + b`; `LayerNorm` is
 
 - **SGD with momentum:** keep a running average of past gradients and step along it. Smooths noisy updates.
 - **Adam / AdamW:** keep running averages of the gradient and of its square; divide the first by the square root of the second, so each weight gets its own step size. AdamW applies weight decay directly to the weights instead of through the gradient.
-- **SAM (Sharpness-Aware Minimization):** first step a small distance *uphill* along the gradient, compute the gradient there, then return and step *downhill* using that gradient. This favours flat regions of the loss, which tend to generalize better. Each step costs two forward-backward passes.
+- **SAM (Sharpness-Aware Minimization):** first step a small distance *uphill* along the gradient, compute the gradient there, then return and step *downhill* using that gradient. The aim is to end in a flatter region of the loss. Its authors report better generalization; that has not been measured here. Each step costs two forward-backward passes.
 
 ## 7. Analysis: measuring the shape of the loss
 
@@ -102,4 +102,5 @@ batch ──► model(x)          builds the graph: Linear → ReLU → Linear �
 
 - CPU only and float64 by default, so it is far slower than PyTorch. It is meant for understanding, not speed.
 - No double-backward, so Hessian products use finite differences rather than exact second derivatives.
-- PyTorch parity tests cover linear layers and cross-entropy only.
+- PyTorch parity tests cover linear layers, cross-entropy, softmax, ReLU, sigmoid and GELU only.
+- Optimizers, normalization, pooling, dropout, attention layers and most analysis tools have no tests of their numbers yet.

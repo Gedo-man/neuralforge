@@ -1,4 +1,4 @@
-"""Publication-quality plots for training analysis and model introspection.
+"""Plots of training curves, gradients, weights, attention and the loss surface.
 
 Every plot function returns a matplotlib Figure so callers can further
 customise or save directly.

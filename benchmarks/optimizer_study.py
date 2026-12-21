@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
-"""Optimization dynamics experiment: SGD vs Adam vs AdamW on MNIST.
+"""Train the same MLP on MNIST with SGD, SGD with momentum, Adam and AdamW.
 
-This is NOT homework — this produces actual research-quality analysis:
-- Per-optimizer convergence curves with confidence intervals
-- Gradient flow comparison across optimizers
-- Learning rate sensitivity analysis
-- Parameter update magnitude tracking
-
-Outputs publication-ready figures to benchmarks/figures/.
+One seed (42), five epochs and one fixed learning rate per optimizer, so it shows
+these settings only and does not rank the optimizers. Plots go to
+benchmarks/figures/, which is not tracked by Git.
 """
 
 import os
@@ -38,7 +34,7 @@ class MLP(Module):
 def train_with_optimizer(
     opt_class, opt_kwargs, x_train, y_train, x_test, y_test, epochs=5, batch_size=128, seed=42
 ):
-    """Train and return full diagnostics."""
+    """Train and return the recorded metrics, test accuracy per epoch and the model."""
     np.random.seed(seed)
     model = MLP(seed=seed)
     criterion = CrossEntropyLoss()
@@ -107,13 +103,7 @@ def main():
         save_path="benchmarks/figures/optimizer_comparison.png",
     )
 
-    # 2. Per-optimizer training dynamics
-    for name, (opt_cls, opt_kw) in configs.items():
-        data = all_results[name]
-        # Re-run with full monitor data to get grad norms etc
-        # (use existing data's loss for now)
-
-    # 3. Gradient flow for each optimizer
+    # 2. Gradient flow for each optimizer
     for name, model in all_models.items():
         safe = name.replace(" ", "_").replace("(", "").replace(")", "").replace("=", "")
         # Run one forward+backward to get fresh gradients
@@ -129,7 +119,7 @@ def main():
             save_path=f"benchmarks/figures/grad_flow_{safe}.png",
         )
 
-    # 4. Summary table
+    # 3. Summary table
     print("\n" + "=" * 70)
     print(f"{'Optimizer':<30s} {'Final Loss':>12s} {'Final Acc':>12s}")
     print("-" * 70)

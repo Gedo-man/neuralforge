@@ -13,7 +13,7 @@ class MultiHeadAttention(Module):
     Supports an optional causal mask for autoregressive decoding.
     """
 
-    def __init__(self, d_model, n_heads, dropout=0.0):
+    def __init__(self, d_model, n_heads):
         super().__init__()
         assert d_model % n_heads == 0, "d_model must be divisible by n_heads"
         self.d_model = d_model

@@ -1,15 +1,9 @@
-"""Attention mechanism analysis — introspecting transformer internals.
+"""Statistics of attention heads.
 
-Provides:
-  - Attention entropy per head (how diffuse vs focused attention is)
-  - Attention sparsity (fraction of near-zero weights)
-  - QK^T spectral analysis (effective rank of attention logits)
-  - Head importance estimation via gradient-weighted attention
-
-These tools let you study *what* the attention mechanism is learning,
-not just *that* it trains. This is the kind of analysis done in
-  - Clark et al., 2019: "What Does BERT Look At?"
-  - Voita et al., 2019: "Analyzing Multi-Head Self-Attention: Specialized Heads Do the Heavy Lifting"
+- entropy per head (nats)
+- fraction of weights below a threshold
+- singular values of the attention logits QK^T
+- a gradient-norm score per head
 """
 
 import numpy as np
@@ -91,16 +85,12 @@ def extract_attention_maps(model, x, mask=None):
         original_forwards.append(orig)
         mha.forward = make_hook(mha, orig)
 
-    if isinstance(x, np.ndarray):
-        x_tensor = x
-    else:
-        x_tensor = x
-
+    x_t = x if isinstance(x, Tensor) else Tensor(x)
     model.eval()
-    if mask is not None:
-        model(x_tensor if isinstance(x_tensor, Tensor) else Tensor(x_tensor))
+    if mask is None:
+        model(x_t)
     else:
-        model(x_tensor if isinstance(x_tensor, Tensor) else Tensor(x_tensor))
+        model(x_t, mask=mask)
     model.train()
 
     # restore
@@ -189,11 +179,6 @@ def qk_spectral_analysis(model, x, mask=None):
     """
     from ..nn.attention import MultiHeadAttention
 
-    if isinstance(x, np.ndarray):
-        x_input = x
-    else:
-        x_input = x
-
     attn_layers = []
     for name, mod in _iter_modules(model):
         if isinstance(mod, MultiHeadAttention):
@@ -221,10 +206,10 @@ def qk_spectral_analysis(model, x, mask=None):
 
     # Run forward pass to capture MHA inputs
     model.eval()
-    if isinstance(x_input, Tensor):
-        model(x_input)
+    if mask is None:
+        model(x)
     else:
-        model(x_input)
+        model(x, mask=mask)
     model.train()
 
     # Restore forwards
@@ -275,15 +260,10 @@ def qk_spectral_analysis(model, x, mask=None):
 
 
 def head_importance(model, loss_fn, x, y, mask=None):
-    """Estimate attention head importance via gradient-weighted attention.
+    """Score each head by the gradient norms of its Q, K and V weights.
 
-    Importance(h) = |E[A_h ⊙ ∂L/∂A_h]|
-
-    Heads with low importance can be pruned with minimal accuracy loss.
-    This follows Voita et al. (2019).
-
-    Note: requires that attention weights are part of the computation graph,
-    which they are in NeuralForge since everything is autograd-traced.
+    The scores of one layer sum to 1. This is a simple proxy: it is not the
+    relevance score of Voita et al. (2019) and has not been checked by pruning heads.
     """
     from ..nn.attention import MultiHeadAttention
 
@@ -303,7 +283,6 @@ def head_importance(model, loss_fn, x, y, mask=None):
     loss = loss_fn(logits, y)
     loss.backward()
 
-    # Use gradient norms of Q, K, V projection weights as proxy for head importance
     importance = {}
     for name, mha in attn_layers:
         n_heads = mha.n_heads
@@ -329,7 +308,7 @@ def head_importance(model, loss_fn, x, y, mask=None):
 
 
 def full_attention_report(model, x, y=None, loss_fn=None, mask=None, verbose=True):
-    """Comprehensive attention analysis report.
+    """Run all the attention statistics above.
 
     Returns
     -------
@@ -342,7 +321,7 @@ def full_attention_report(model, x, y=None, loss_fn=None, mask=None, verbose=Tru
 
     try:
         attn_maps = extract_attention_maps(model, x, mask)
-    except Exception:
+    except ValueError:  # the model has no attention layers
         attn_maps = []
 
     if attn_maps:

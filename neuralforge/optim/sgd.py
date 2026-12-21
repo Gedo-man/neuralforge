@@ -4,7 +4,7 @@ import numpy as np
 
 
 class SGD:
-    """SGD optimizer with optional Nesterov momentum.
+    """SGD with optional (heavy-ball) momentum.
 
     Parameters
     ----------

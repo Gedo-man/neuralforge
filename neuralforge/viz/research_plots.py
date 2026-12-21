@@ -1,8 +1,4 @@
-"""Research-grade visualizations for Hessian analysis, neural collapse,
-attention dynamics, and optimization geometry.
-
-These are the plots that belong in a paper, not a tutorial.
-"""
+"""Plots of Hessian, sharpness, neural-collapse, attention and rank measurements."""
 
 import numpy as np
 
@@ -255,13 +251,18 @@ def plot_class_mean_geometry(cos_matrix, title="Class Mean Cosine Similarity", s
 
 
 def plot_attention_entropy(
-    entropy_per_head, layer_names=None, title="Attention Entropy per Head", save_path=None
+    entropy_per_head,
+    layer_names=None,
+    seq_len=None,
+    title="Attention Entropy per Head",
+    save_path=None,
 ):
     """Bar chart of attention entropy across heads and layers.
 
     Parameters
     ----------
     entropy_per_head : list of numpy arrays (H,), one per layer
+    seq_len : number of positions attended to; draws the maximum entropy, log(seq_len)
     """
     _require_matplotlib()
 
@@ -285,18 +286,18 @@ def plot_attention_entropy(
     ax.bar(range(len(vals)), vals, color=bar_colors, edgecolor="black", linewidth=0.3)
     ax.set_xticks(range(len(labels)))
     ax.set_xticklabels(labels, fontsize=7, rotation=45, ha="right")
-    ax.set_ylabel("Shannon Entropy (bits)", fontsize=11)
+    ax.set_ylabel("Shannon entropy (nats)", fontsize=11)
     ax.set_title(title, fontweight="bold")
     ax.grid(True, alpha=0.3, axis="y")
 
     # Max possible entropy
-    if n_heads > 0 and len(entropy_per_head[0]) > 0:
+    if seq_len is not None:
         ax.axhline(
-            y=np.log(n_heads),
+            y=np.log(seq_len),
             color="red",
             linestyle="--",
             alpha=0.5,
-            label=f"max entropy (log {n_heads})",
+            label=f"maximum, log({seq_len})",
         )
         ax.legend(fontsize=8)
 

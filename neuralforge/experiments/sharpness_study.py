@@ -1,22 +1,11 @@
-"""Sharpness study: SGD vs Adam vs SAM — do flatter minima generalize better?
+"""Compare SGD, Adam, AdamW and SAM on test accuracy and sharpness.
 
-This is the experiment that transforms the project from homework into research.
+Each optimizer trains the same architecture from the same initial weights
+(seed 42) for a fixed number of epochs. Afterwards it measures test accuracy,
+epsilon-sharpness, the top Hessian eigenvalue and the Hessian trace.
 
-Question: Does SAM actually find flatter minima than SGD/Adam, and does that
-          correlate with better generalization?
-
-Protocol:
-  1. Train identical architectures with identical initialization seeds
-  2. Use SGD, Adam, and SAM optimizers
-  3. At convergence, measure:
-     - Test accuracy (generalization)
-     - ε-sharpness (Keskar et al., 2017)
-     - Top Hessian eigenvalue (max curvature)
-     - tr(H) / n_params (average curvature)
-  4. Plot sharpness vs generalization
-
-Expected finding: SAM achieves comparable or better accuracy with measurably
-lower sharpness, confirming the flat minima hypothesis.
+Limits: one seed, untuned learning rates, no convergence check, and sharpness is
+measured on a batch of test images, not on the training loss. No results are saved.
 """
 
 import os
@@ -137,7 +126,7 @@ def run_sharpness_study(
         if verbose:
             print(f"  Test accuracy: {accuracy:.4f}  ({train_time:.1f}s)")
 
-        # --- Hessian analysis at convergence ---
+        # --- Hessian analysis after training ---
         if verbose:
             print("  Computing sharpness metrics...")
 
@@ -184,12 +173,12 @@ def run_sharpness_study(
                 f"{data['trace_per_param']:10.6f}"
             )
         print(f"{'=' * 70}")
-        print("\nInterpretation:")
+        print()
         sharpest = max(results.items(), key=lambda x: x[1]["sharpness"])
         flattest = min(results.items(), key=lambda x: x[1]["sharpness"])
-        print(f"  Sharpest minimum: {sharpest[0]} (sharpness={sharpest[1]['sharpness']:.6f})")
-        print(f"  Flattest minimum: {flattest[0]} (sharpness={flattest[1]['sharpness']:.6f})")
+        print(f"  Highest sharpness: {sharpest[0]} (sharpness={sharpest[1]['sharpness']:.6f})")
+        print(f"  Lowest sharpness:  {flattest[0]} (sharpness={flattest[1]['sharpness']:.6f})")
         best_acc = max(results.items(), key=lambda x: x[1]["accuracy"])
-        print(f"  Best accuracy:    {best_acc[0]} ({best_acc[1]['accuracy']:.4f})")
+        print(f"  Best accuracy:     {best_acc[0]} ({best_acc[1]['accuracy']:.4f})")
 
     return results

@@ -1,22 +1,16 @@
-"""Layer-level profiler: measure time and memory per forward/backward pass.
-
-Because everything is in Python, we can instrument at any granularity
-without writing C++ hooks or custom autograd functions.
-"""
+"""Forward time, parameter memory and rough FLOP counts per layer."""
 
 import time
 from collections import OrderedDict
 
 
 class LayerProfiler:
-    """Profile per-layer forward time, backward time, and peak memory.
+    """Measure forward time and parameter memory of each direct child module.
 
     Usage
     -----
     profiler = LayerProfiler(model)
     out = profiler.forward_profiled(x)   # profiles each sub-module
-    loss.backward()
-    profiler.backward_snapshot()         # captures backward timing
     profiler.print_report()
     """
 

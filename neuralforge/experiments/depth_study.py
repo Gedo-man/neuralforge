@@ -1,25 +1,26 @@
-"""Depth study: how gradient flow degrades with network depth.
+"""Gradient norm per layer in MLPs of different depth.
 
-Question: At what depth do gradients vanish/explode without normalization,
-          and how does BatchNorm/LayerNorm fix it?
-
-Protocol:
-  1. Create MLPs of depth 2, 4, 8, 16, 32 (with and without BatchNorm)
-  2. Initialize identically, pass same data
-  3. Measure gradient norms at each layer after one backward pass
-  4. Plot gradient norm vs layer depth
-
-Expected finding: Without normalization, gradient norms decay exponentially
-with depth (vanishing gradient problem). BatchNorm stabilizes the flow.
-This is the empirical verification of Glorot & Bengio (2010).
+Compares no normalization, BatchNorm and LayerNorm at initialization, on random
+data, after one backward pass. Every network uses seed 42. No results are saved.
 """
 
 import os
+import re
 import sys
 
 import numpy as np
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+
+
+def first_and_last(grad_norms):
+    """Return the gradient norms of the first and last linear layer, by layer number."""
+    layers = {}
+    for name, norm in grad_norms.items():
+        match = re.fullmatch(r"linear_(\d+)\.weight", name)
+        if match:
+            layers[int(match.group(1))] = norm
+    return layers[min(layers)], layers[max(layers)]
 
 
 def run_depth_study(
@@ -109,14 +110,11 @@ def run_depth_study(
             results[norm_type][depth] = grad_norms
 
             if verbose:
-                layer_norms = [v for k, v in sorted(grad_norms.items()) if "linear" in k]
-                if layer_norms:
-                    ratio = layer_norms[0] / (layer_norms[-1] + 1e-30)
-                    print(
-                        f"  {norm_type:12s}: first_layer_grad={layer_norms[0]:.2e}  "
-                        f"last_layer_grad={layer_norms[-1]:.2e}  "
-                        f"ratio={ratio:.1f}x"
-                    )
+                first, last = first_and_last(grad_norms)
+                print(
+                    f"  {norm_type:12s}: first_layer_grad={first:.2e}  "
+                    f"last_layer_grad={last:.2e}  ratio={first / (last + 1e-30):.1e}"
+                )
 
     if verbose:
         print(f"\n{'=' * 70}")
@@ -130,18 +128,8 @@ def run_depth_study(
         for d in depths:
             parts = []
             for nt in ["no_norm", "batchnorm", "layernorm"]:
-                norms = results[nt].get(d, {})
-                layer_norms = [v for k, v in sorted(norms.items()) if "linear" in k]
-                if layer_norms:
-                    parts.append(f"{layer_norms[0]:.1e} / {layer_norms[-1]:.1e}")
-                else:
-                    parts.append("N/A")
+                first, last = first_and_last(results[nt][d])
+                parts.append(f"{first:.1e} / {last:.1e}")
             print(f"{d:6d}  {parts[0]:>25s}  {parts[1]:>25s}  {parts[2]:>25s}")
-
-        print("\nConclusion:")
-        print("  Without normalization, gradient ratio first/last grows exponentially")
-        print("  with depth — this is the vanishing gradient problem.")
-        print("  BatchNorm and LayerNorm keep gradients within the same order of")
-        print("  magnitude across all depths.")
 
     return results

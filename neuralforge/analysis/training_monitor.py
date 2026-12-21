@@ -1,7 +1,7 @@
 """Training monitor: records per-step metrics and detects anomalies.
 
 Tracks loss, gradient norms, learning rate, weight norms, and parameter
-update magnitudes across training — then flags anomalies automatically.
+update magnitudes across training, and flags simple anomalies.
 """
 
 from collections import defaultdict
@@ -10,7 +10,7 @@ import numpy as np
 
 
 class TrainingMonitor:
-    """Comprehensive training diagnostics recorder.
+    """Record loss, norms and update sizes at each training step.
 
     Usage
     -----

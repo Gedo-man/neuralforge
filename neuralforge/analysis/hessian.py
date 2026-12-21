@@ -3,8 +3,8 @@
 Provides:
   - Hessian-vector products via finite differences (no second-order autograd needed)
   - Power iteration for top Hessian eigenvalue (spectral norm / max curvature)
-  - Stochastic Lanczos quadrature for Hessian spectrum approximation
-  - Hutchinson's trace estimator for tr(H) — average curvature
+  - Lanczos iteration for the extreme Hessian eigenvalues
+  - Hutchinson's trace estimator for tr(H), the total curvature
   - Sharpness metrics: epsilon-sharpness (Keskar et al., 2017)
 
 Formal derivations: HVP formula, Hutchinson unbiasedness, etc. — see docs/DERIVATIONS.md §3, §4.
@@ -207,13 +207,13 @@ def hutchinson_trace(model, loss_fn, x, y, n_samples=20):
 
     tr(H) = E[z^T H z]  where z ~ Rademacher(±1)
 
-    tr(H) = Σ_i λ_i is the sum of all eigenvalues — the average curvature
-    across all parameter directions. High trace → sharp in many directions.
+    tr(H) = Σ_i λ_i is the sum of all eigenvalues: the curvature added up
+    over all parameter directions. Divide by n for the average.
 
     Returns
     -------
     trace_estimate : float
-    std_estimate : float — standard deviation of the estimate
+    std_estimate : float, standard error of the estimate
     """
     theta, shapes, params = _flatten_params(model)
     n = len(theta)
@@ -283,7 +283,7 @@ class HessianAnalyzer:
     def full_report(
         self, x, y, n_eigenvalues=10, n_trace_samples=20, sharpness_eps=1e-3, verbose=True
     ):
-        """Run all Hessian analyses and return a comprehensive report."""
+        """Run all Hessian analyses and return the numbers in a dict."""
         results = {}
 
         if verbose:
@@ -294,7 +294,7 @@ class HessianAnalyzer:
 
         if verbose:
             print(f"  λ_max = {lam_max:.6f}")
-            print(f"  Converged in {len(eig_hist)} iterations")
+            print(f"  Stopped after {len(eig_hist)} iterations")
 
         if verbose:
             print("Computing Hessian spectrum (Lanczos)...")
@@ -311,7 +311,7 @@ class HessianAnalyzer:
         if verbose:
             print(f"  Top eigenvalues: {spectrum[:5].round(4)}")
             ratio = spectrum[0] / (abs(spectrum[-1]) + 1e-30)
-            print(f"  Spectral ratio λ_max/λ_min: {ratio:.1f}")
+            print(f"  Largest / smallest of the computed eigenvalues: {ratio:.1f}")
 
         if verbose:
             print("Estimating tr(H) (Hutchinson)...")
@@ -347,7 +347,7 @@ class HessianAnalyzer:
             print(f"{'=' * 60}")
             print(f"  Parameters:           {n_params:,}")
             print(f"  λ_max (max curvature): {lam_max:.6f}")
-            print(f"  tr(H) (avg curvature): {trace:.4f}")
+            print(f"  tr(H) (total):         {trace:.4f}")
             print(f"  tr(H)/n (per-param):   {trace / n_params:.6f}")
             print(f"  ε-sharpness:           {sharp:.6f}")
             bulk = spectrum[spectrum > 0.01 * spectrum[0]]

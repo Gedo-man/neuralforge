@@ -1,11 +1,8 @@
-"""Research-grade metrics that go beyond standard training curves.
+"""Gradient noise scale, neural collapse and effective rank.
 
-Provides:
-  - Gradient noise scale (McCandlish et al., 2018)
-  - Neural collapse metrics (Papyan et al., 2020)
-  - Effective rank of weight matrices (Roy & Vetterli, 2007)
-
-These are the metrics that separate a tutorial from a systems research project.
+- Gradient noise scale (McCandlish et al., 2018)
+- Neural collapse metrics (Papyan et al., 2020)
+- Effective rank of weight matrices (Roy & Vetterli, 2007)
 """
 
 import numpy as np
@@ -23,14 +20,11 @@ def gradient_noise_scale(model, loss_fn, x, y, small_batch=16, large_batch=None,
     B_noise is the "critical batch size" — the batch size at which the
     gradient noise contributes as much as the signal. Below B_noise,
     larger batches give linear speedup. Above B_noise, you get diminishing
-    returns. This is the key quantity from McCandlish et al., "An Empirical
+    returns. From McCandlish et al., "An Empirical
     Model of Large-Batch Training" (2018).
 
-    The estimation uses the relation:
-      B_noise = B_small * (|G_large|² / |G_small|² - 1)
-                / (1 - B_small/B_large)
-
-    where G_small and G_large are gradient estimates at different batch sizes.
+    The estimate uses E[|g_B|²] = |G|² + tr(Σ)/B at two batch sizes and solves
+    for |G|² and tr(Σ).
 
     Parameters
     ----------

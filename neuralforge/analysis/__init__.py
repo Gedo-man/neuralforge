@@ -1,5 +1,4 @@
-"""Analysis tools: gradient flow, training diagnostics, profiling,
-Hessian analysis, research metrics, and attention introspection."""
+"""Tools for inspecting gradients, training, timing, curvature and attention."""
 
 from .attention import (
     attention_entropy,

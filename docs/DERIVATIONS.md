@@ -1,6 +1,6 @@
 # NeuralForge — Formal Derivations & Mathematical Notes
 
-This document gives the core derivations behind the implementation. It answers the “real test” questions: if you can derive these, the project reflects deep understanding.
+The maths behind the gradients, optimizers and estimators in the code.
 
 ---
 
@@ -113,7 +113,7 @@ So we descend using the gradient at the worst nearby point, which pushes the par
 
 ## 7. Gradient norms in deep ReLU nets without normalization
 
-**Why gradients decay exponentially with depth:** In a ReLU MLP, \( h_{l+1} = \operatorname{ReLU}(W_l h_l + b_l) \). For a path from output back to input, the gradient is a product of Jacobians. Each layer’s Jacobian (for ReLU) has entries 0 or 1 (and the weight entries). So the gradient magnitude is bounded by a product of \( \|W_l\| \) over layers. If \( \|W_l\| < 1 \) (e.g. with small init), the product shrinks exponentially in depth. Even with Kaiming init, the *effective* scaling can be \( \approx 1/\sqrt{\text{fan-in}} \) per layer, so the product over many layers can still vanish. BatchNorm/LayerNorm rescale activations so that the effective Jacobians don’t shrink, keeping gradient norms in a reasonable range. The depth study in `experiments/depth_study.py` shows this empirically: without normalization, first-layer gradient norm drops by orders of magnitude as depth increases; with LayerNorm it stays stable.
+**Why gradients decay exponentially with depth:** In a ReLU MLP, \( h_{l+1} = \operatorname{ReLU}(W_l h_l + b_l) \). For a path from output back to input, the gradient is a product of Jacobians. Each layer’s Jacobian (for ReLU) has entries 0 or 1 (and the weight entries). So the gradient magnitude is bounded by a product of \( \|W_l\| \) over layers. If \( \|W_l\| < 1 \) (e.g. with small init), the product shrinks exponentially in depth. Even with Kaiming init, the *effective* scaling can be \( \approx 1/\sqrt{\text{fan-in}} \) per layer, so the product over many layers can still vanish. BatchNorm/LayerNorm rescale activations so that the effective Jacobians don’t shrink, keeping gradient norms in a reasonable range. The depth study in `experiments/depth_study.py` measures this at initialization.
 
 ---
 
