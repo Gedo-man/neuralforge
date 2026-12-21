@@ -19,8 +19,6 @@ It does what `loss.backward()` does in PyTorch, with every gradient derived by h
 
 How each part works, from first principles: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md). The maths behind each gradient and estimator: [docs/DERIVATIONS.md](docs/DERIVATIONS.md).
 
-The chapter for the portfolio website is in [portfolio/](portfolio/README.md).
-
 ## Quick start
 
 ```bash
