@@ -52,10 +52,12 @@ Three details matter:
 `Tensor.backward` in `neuralforge/tensor.py`
 
 1. Start at the loss, a single number, and set its gradient to 1.
-2. **Topological sort.** Visit the graph depth-first and list every tensor after all of its inputs.
+2. **Topological sort.** Visit the graph depth-first and list every tensor after all of its inputs. This uses a loop with its own stack, so very deep graphs do not hit Python's recursion limit.
 3. Walk that list **in reverse**, calling each `_backward_fn`. When a tensor's function runs, its own gradient is already complete, because everything that used it came later in the forward order and has already run.
 
 This is reverse-mode automatic differentiation. One backward pass costs about the same as one forward pass and yields the gradient for every parameter at once.
+
+A slow walkthrough with a worked example: [BACKWARD.md](BACKWARD.md).
 
 ## 5. Layers: `Module` and `Parameter`
 
