@@ -44,4 +44,4 @@ print(x.grad)          # [4. 6.]  (dy/dx = 2x)
 
 ## License
 
-MIT
+[MIT](LICENSE)
