@@ -29,7 +29,7 @@
       <a href="index.html" aria-current="page">Home</a>
       <a href="learning.html">How learning works</a>
       <a href="autograd.html">Autograd</a>
-      <a href="https://github.com/ak-kalashnikov/neuralforge">Code</a>
+      <a href="https://github.com/Gedo-man/neuralforge">Code</a>
     </nav>
   </header>
   <main id="main">
@@ -64,7 +64,7 @@
       <div>
         <h2>In code</h2>
         <p>This is one full training step with the library. It reads like PyTorch on purpose, but everything underneath is plain NumPy that you can open and follow.</p>
-        <p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/nn/linear.py">Linear</a>, <a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/nn/loss.py">loss</a> and <a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/optim/sgd.py">SGD</a> in the source</p>
+        <p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/nn/linear.py">Linear</a>, <a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/nn/loss.py">loss</a> and <a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/optim/sgd.py">SGD</a> in the source</p>
       </div>
       <pre><code>from neuralforge.nn import (
     CrossEntropyLoss, Linear, ReLU, Sequential,
@@ -83,12 +83,12 @@ optimizer.step()                             # update</code></pre>
     <section>
       <h2>What the library is made of</h2>
       <div class="cols three">
-        <div class="card"><h3>Tensor</h3><p>An array that remembers how it was made. That memory is what makes <code>backward()</code> possible.</p><p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/tensor.py">tensor.py</a></p></div>
-        <div class="card"><h3>Operations</h3><p>More than 25 building blocks, from addition to convolution. Each has its gradient written by hand.</p><p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/ops.py">ops.py</a></p></div>
-        <div class="card"><h3>Layers</h3><p>Linear, convolution, normalization and attention, all assembled from the operations.</p><p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/nn">nn/</a></p></div>
-        <div class="card"><h3>Optimizers</h3><p>SGD, Adam, AdamW and SAM: four ways to turn a gradient into a step.</p><p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/optim">optim/</a></p></div>
-        <div class="card"><h3>Analysis</h3><p>Tools meant to measure training, such as gradient flow and how sharply the loss curves. Only some are tested.</p><p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/analysis">analysis/</a></p></div>
-        <div class="card"><h3>Tests</h3><p>Most operations have their gradient compared with an estimate made by nudging the inputs. Not everything is covered yet.</p><p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/tests">tests/</a></p></div>
+        <div class="card"><h3>Tensor</h3><p>An array that remembers how it was made. That memory is what makes <code>backward()</code> possible.</p><p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/tensor.py">tensor.py</a></p></div>
+        <div class="card"><h3>Operations</h3><p>More than 25 building blocks, from addition to convolution. Each has its gradient written by hand.</p><p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/ops.py">ops.py</a></p></div>
+        <div class="card"><h3>Layers</h3><p>Linear, convolution, normalization and attention, all assembled from the operations.</p><p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/nn">nn/</a></p></div>
+        <div class="card"><h3>Optimizers</h3><p>SGD, Adam, AdamW and SAM: four ways to turn a gradient into a step.</p><p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/optim">optim/</a></p></div>
+        <div class="card"><h3>Analysis</h3><p>Tools meant to measure training, such as gradient flow and how sharply the loss curves. Only some are tested.</p><p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/analysis">analysis/</a></p></div>
+        <div class="card"><h3>Tests</h3><p>Most operations have their gradient compared with an estimate made by nudging the inputs. Not everything is covered yet.</p><p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/tests">tests/</a></p></div>
       </div>
     </section>
 
@@ -115,6 +115,6 @@ optimizer.step()                             # update</code></pre>
       </div>
     </section>
   </main>
-  <footer><p>NeuralForge is open source under the <a href="https://github.com/ak-kalashnikov/neuralforge/blob/main/LICENSE">MIT license</a>. The scenes run in your browser and compute their own numbers.</p></footer>
+  <footer><p>NeuralForge is open source under the <a href="https://github.com/Gedo-man/neuralforge/blob/main/LICENSE">MIT license</a>. The scenes run in your browser and compute their own numbers.</p></footer>
 </body>
 </html>

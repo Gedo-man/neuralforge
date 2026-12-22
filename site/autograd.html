@@ -29,7 +29,7 @@
       <a href="index.html">Home</a>
       <a href="learning.html">How learning works</a>
       <a href="autograd.html" aria-current="page">Autograd</a>
-      <a href="https://github.com/ak-kalashnikov/neuralforge">Code</a>
+      <a href="https://github.com/Gedo-man/neuralforge">Code</a>
     </nav>
   </header>
   <main id="main">
@@ -70,7 +70,7 @@
           <tr><td><code>p * q</code></td><td>The gradient × the <em>other</em> input</td><td>Raise p by 1 and the product rises by q</td></tr>
         </table></div>
         <p style="margin-top:1rem">When a block receives several parcels, they are <b>added</b>. The input x reaches y by several routes, and every route counts.</p>
-        <p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/ops.py#L36-L77">add and mul in ops.py</a></p>
+        <p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/ops.py#L36-L77">add and mul in ops.py</a></p>
       </div>
       <pre><code>def _backward():
     if a.requires_grad:
@@ -87,7 +87,7 @@
       <div class="split">
         <div>
           <pre id="sort-code"><code><span data-line="start">stack = [(self, iter(self._parents))]</span><span>while stack:</span><span>    tensor, parents = stack[-1]</span><span>    for parent in parents:</span><span>        if id(parent) not in visited:</span><span>            visited.add(id(parent))</span><span data-line="open">            stack.append((parent, iter(parent._parents)))</span><span>            break</span><span>    else:</span><span data-line="list">        topo.append(tensor)</span><span>        stack.pop()</span></code></pre>
-          <p class="source" style="margin-top:.7rem"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/tensor.py#L77-L109">Tensor.backward in tensor.py</a></p>
+          <p class="source" style="margin-top:.7rem"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/tensor.py#L77-L109">Tensor.backward in tensor.py</a></p>
         </div>
         <div>
           <div class="bins">
@@ -105,7 +105,7 @@
         <h2>Why a stack and not recursion?</h2>
         <p>"Finish my inputs first" sounds like a function that calls itself, and the first version was written that way. But every unfinished call stays open, and Python stops at about 1,000 open calls. A graph a few thousand operations deep crashed it.</p>
         <p>An ordinary list has no such limit. The gradients are the same, and a test now runs a chain five times deeper than Python's limit.</p>
-        <p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/tests/test_backward.py">test_backward.py</a> · <a href="https://github.com/ak-kalashnikov/neuralforge/blob/main/docs/BACKWARD.md">The longer written version</a></p>
+        <p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/tests/test_backward.py">test_backward.py</a> · <a href="https://github.com/Gedo-man/neuralforge/blob/main/docs/BACKWARD.md">The longer written version</a></p>
       </div>
       <div>
         <h2>Check yourself</h2>
@@ -116,6 +116,6 @@
     </section>
     <section><div class="next"><a class="btn" href="learning.html">Back: How learning works</a><a class="btn main" href="index.html">All lessons</a></div></section>
   </main>
-  <footer><p>NeuralForge is open source under the <a href="https://github.com/ak-kalashnikov/neuralforge/blob/main/LICENSE">MIT license</a>. The scenes run in your browser and compute their own numbers.</p></footer>
+  <footer><p>NeuralForge is open source under the <a href="https://github.com/Gedo-man/neuralforge/blob/main/LICENSE">MIT license</a>. The scenes run in your browser and compute their own numbers.</p></footer>
 </body>
 </html>
