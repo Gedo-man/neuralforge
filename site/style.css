@@ -92,7 +92,8 @@ pre { font: .86rem/1.6 var(--mono); background: var(--raised); border: 1px solid
 pre code { font: inherit; background: none; padding: 0; }
 .code { position: relative; }
 .code > .button { position: absolute; top: .45rem; right: .45rem; font-size: .82rem; padding: .3rem .6rem; }
-.eq { margin: 1.2rem 0; padding: .2rem 0; overflow-x: auto; overflow-y: hidden; font-size: 1.12rem; }
+.eq { margin-block: 1.2rem; padding: .2rem 0; overflow-x: auto; overflow-y: hidden; font-size: 1.12rem; }
+.source a { overflow-wrap: anywhere; }
 math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; }
 
 /* tables */
