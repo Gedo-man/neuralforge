@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NeuralForge</title>
   <meta name="description" content="A small deep-learning library in Python and NumPy, with every gradient written by hand.">
+  <meta name="author" content="Gedo-man">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NeuralForge">
+  <meta property="og:description" content="A small deep-learning library in Python and NumPy, with every gradient written by hand.">
+  <meta property="og:url" content="https://gedo-man.github.io/neuralforge/">
+  <meta property="og:image" content="https://gedo-man.github.io/neuralforge/images/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
   <!-- always light, unless the visitor has pressed the Dark button -->
   <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || "light";</script>
   <link rel="icon" href="data:,">
@@ -27,11 +34,13 @@
   </nav></header>
   <div class="page">
     <aside class="toc" aria-label="On this page"><ol>
+      <li><a href="#abstract">Abstract</a></li>
       <li><a href="#network">The network</a></li>
       <li><a href="#method">Method</a></li>
       <li><a href="#results">Results</a></li>
       <li><a href="#limits">Limits</a></li>
       <li><a href="#reproduce">Reproduce it</a></li>
+      <li><a href="#cite">Cite</a></li>
     </ol></aside>
     <main id="main">
       <div class="title">
@@ -40,6 +49,12 @@
         <p class="byline">Gedo-man, 2026</p>
         <p class="links"><a class="button main" href="https://github.com/Gedo-man/neuralforge">Code</a><a class="button" href="#results">Results</a><a class="button" href="learning.html">How learning works</a></p>
       </div>
+      <section>
+        <div class="abstract">
+          <h2 id="abstract">Abstract</h2>
+          <p>NeuralForge does what <code>loss.backward()</code> does in PyTorch, using only Python and NumPy. It has tensors, operations, layers and optimizers. Most operations are checked against finite differences, and the main layers and optimizers against PyTorch. On MNIST, a network with one hidden layer reached a mean test accuracy between 97.7% and 98.2% with five optimizers. It is for reading and learning, not for speed.</p>
+        </div>
+      </section>
       <section>
         <h2 id="network">The network</h2>
         <p>Each cube is one neuron. Each line is one weight, a connection from one neuron to another. This small network learns one example, and the figure repeats the four steps of training.</p>
@@ -123,6 +138,15 @@ python -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -e ".[dev,viz]"
 pytest -q
 python experiments/mnist_optimizers.py</code></pre>
+      </section>
+      <section>
+        <h2 id="cite">Cite</h2>
+        <pre><code>@software{neuralforge,
+  title  = {NeuralForge},
+  author = {Gedo-man},
+  year   = {2026},
+  url    = {https://github.com/Gedo-man/neuralforge}
+}</code></pre>
       </section>
     </main>
   </div>

@@ -1,11 +1,11 @@
-/* NeuralForge additions to the shared style.css: black and white, plus the parts only this site has. */
-:root { --ink: #111111; --link: #111111; --accent: #111111; --fwd: #1d69b8; --bwd: #b8480c; }
-:root[data-theme="dark"] { --ink: #f2f2f2; --link: #f2f2f2; --accent: #f2f2f2; --accent-ink: #111111; --fwd: #7db7f5; --bwd: #f59a5f; }
+/* NeuralForge additions to the shared style.css: only the parts this site has. */
+:root { --fwd: #1d69b8; --bwd: #b8480c; }
+:root[data-theme="dark"] { --fwd: #7db7f5; --bwd: #f59a5f; }
 .fwd { color: var(--fwd); font-weight: 600; }
 .bwd { color: var(--bwd); font-weight: 600; }
 
 /* a figure with its controls */
-main section > .lab { border: 1px solid var(--line); border-radius: 4px; margin: 1.5rem 0; font: .95rem/1.5 var(--sans); }
+main section > .lab { border: 1px solid var(--line); border-radius: 4px; margin-block: 1.5rem; font: .95rem/1.5 var(--sans); }
 .lab .view { position: relative; border-bottom: 1px solid var(--line); overflow: hidden; }
 .lab .view svg { display: block; width: 100%; font: 13px var(--sans); }
 .lab .panel { padding: 1rem 1.15rem; display: grid; gap: .8rem; }
