@@ -4,7 +4,7 @@ A reverse-mode automatic differentiation engine and a small neural-network libra
 
 It does what `loss.backward()` does in PyTorch, with every gradient derived by hand, so the whole training stack can be read and checked line by line.
 
-> **Status: being rebuilt.** The autograd core, layers, optimizers and Hessian tools are tested. The other analysis tools, the plots, the data loaders and the example scripts mostly are not. No training or sharpness result has been logged yet; any accuracy number in an example script is a target, not a measurement.
+> **Status: being rebuilt.** The autograd core, layers, optimizers and Hessian tools are tested. The other analysis tools, the plots, the data loaders and the example scripts mostly are not. Results from the MNIST optimizer runs and the depth study are in `results/`. Any accuracy number in an example script is a target, not a measurement.
 
 ## What is in it
 

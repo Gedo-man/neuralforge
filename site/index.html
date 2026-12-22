@@ -86,8 +86,8 @@ optimizer.step()                             # update</code></pre>
         <div class="card"><h3>Tensor</h3><p>An array that remembers how it was made. That memory is what makes <code>backward()</code> possible.</p><p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/tensor.py">tensor.py</a></p></div>
         <div class="card"><h3>Operations</h3><p>More than 25 building blocks, from addition to convolution. Each has its gradient written by hand.</p><p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/ops.py">ops.py</a></p></div>
         <div class="card"><h3>Layers</h3><p>Linear, convolution, normalization and attention, all assembled from the operations.</p><p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/nn">nn/</a></p></div>
-        <div class="card"><h3>Optimizers</h3><p>SGD, Adam, AdamW and SAM: four ways to turn a gradient into a step. Not tested yet.</p><p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/optim">optim/</a></p></div>
-        <div class="card"><h3>Analysis</h3><p>Tools meant to measure training, such as gradient flow and how sharply the loss curves. Not tested yet.</p><p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/analysis">analysis/</a></p></div>
+        <div class="card"><h3>Optimizers</h3><p>SGD, Adam, AdamW and SAM: four ways to turn a gradient into a step.</p><p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/optim">optim/</a></p></div>
+        <div class="card"><h3>Analysis</h3><p>Tools meant to measure training, such as gradient flow and how sharply the loss curves. Only some are tested.</p><p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/neuralforge/analysis">analysis/</a></p></div>
         <div class="card"><h3>Tests</h3><p>Most operations have their gradient compared with an estimate made by nudging the inputs. Not everything is covered yet.</p><p class="source"><a href="https://github.com/ak-kalashnikov/neuralforge/blob/04e8b58/tests">tests/</a></p></div>
       </div>
     </section>
@@ -105,9 +105,10 @@ optimizer.step()                             # update</code></pre>
         <h2>Where it stands</h2>
         <ul class="status">
           <li class="yes">Tested: <code>backward()</code>, and the gradients of most operations, including convolution.</li>
-          <li class="yes">Tested against PyTorch: linear layers, cross-entropy, softmax and a few activations.</li>
-          <li>No tests yet: optimizers, normalization, pooling, dropout, the attention layer and the analysis tools. The code is there, but nothing proves it right.</li>
-          <li>No training result has been logged, so this site shows no accuracy numbers.</li>
+          <li class="yes">Tested against PyTorch: linear, convolution, pooling, normalization and attention layers, cross-entropy, softmax, a few activations, and the SGD, Adam and AdamW optimizers.</li>
+          <li class="yes">Checked against hand-worked or known values: SAM, the learning-rate schedules and the Hessian tools.</li>
+          <li>Mostly not tested: the other analysis tools, the plots and the data loaders.</li>
+          <li>Optimizer runs on MNIST are saved in the repository. This site does not show them yet.</li>
           <li>The curvature (Hessian) tools use an approximation, not exact second derivatives.</li>
           <li>It runs on the CPU only and is far slower than PyTorch. It is made for understanding.</li>
         </ul>
