@@ -1,0 +1,37 @@
+{
+  "slug": "neuralforge",
+  "name": "NeuralForge",
+  "title": "A deep-learning library from scratch",
+  "summary": "A small deep-learning library in Python and NumPy, with every gradient written by hand. It does what loss.backward() does in PyTorch.",
+  "result": "On MNIST, five optimizers reached mean test accuracies of 97.7% to 98.2%.",
+  "links": {
+    "code": "https://github.com/Gedo-man/neuralforge",
+    "site": "https://gedo-man.github.io/neuralforge/"
+  },
+  "skills": [
+    "Python",
+    "NumPy",
+    "Autograd",
+    "Backpropagation",
+    "Optimizers"
+  ],
+  "date": "2026",
+  "sections": [
+    {
+      "title": "How it works",
+      "body": "Each tensor records how it was computed. Calling backward() walks that record in reverse and applies the chain rule."
+    },
+    {
+      "title": "Measured",
+      "body": "Most gradients match finite differences, and the main layers and optimizers match PyTorch. Each optimizer was trained five times on MNIST."
+    },
+    {
+      "title": "Not solved yet",
+      "body": "It runs on the CPU only and is far slower than PyTorch. Most of the plots, data loaders and extra analysis tools are not tested."
+    }
+  ],
+  "cover": {
+    "src": "images/preview.png",
+    "alt": "A small neural network drawn as cubes for neurons and lines for connections"
+  }
+}
