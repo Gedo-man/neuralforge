@@ -3,70 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NeuralForge: how a neural network learns, built from scratch</title>
-  <meta name="description" content="A small deep-learning library in Python and NumPy, explained with interactive 3D scenes.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%23ff7048' d='M2 2h6v6H2z'/><path fill='%23f5c13d' d='M0 0h6v6H0z'/></svg>">
-  <script>
-    (() => {
-      let theme;
-      try { theme = localStorage.getItem("neuralforge-theme"); } catch {}
-      document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Jersey+20&display=swap">
-  <link rel="stylesheet" href="css/site.css">
+  <title>NeuralForge</title>
+  <meta name="description" content="A small deep-learning library in Python and NumPy, with every gradient written by hand.">
+  <!-- always light, unless the visitor has pressed the Dark button -->
+  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || "light";</script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="site.css">
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
-  <script type="module" src="js/page.js"></script>
-  <script type="module" src="js/home.js"></script>
+  <script type="module" src="js/results.js"></script>
+  <script type="module" src="site.js"></script>
+  <script type="module" src="js/network.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the content</a>
-  <header class="top">
-    <nav aria-label="Main">
-      <a class="brand" href="index.html">NeuralForge</a>
-      <button class="btn small" type="button" data-theme-button>Night</button>
-      <a href="index.html" aria-current="page">Home</a>
-      <a href="learning.html">How learning works</a>
-      <a href="autograd.html">Autograd</a>
-      <a href="https://github.com/Gedo-man/neuralforge">Code</a>
-    </nav>
-  </header>
-  <main id="main">
-    <div class="hero world">
-      <div class="say">
-        <h1>See how a neural network learns</h1>
-        <p class="lead">NeuralForge is a small deep-learning library written from scratch in Python and NumPy. This site takes it apart, one moving piece at a time.</p>
-        <div class="row">
-          <a class="btn main" href="learning.html">Start with the basics</a>
-          <a class="btn" href="autograd.html">Go to autograd</a>
+  <header class="top"><nav aria-label="Pages">
+    <a class="brand" href="index.html">NeuralForge</a>
+    <a href="index.html" aria-current="page">Overview</a>
+    <a href="learning.html">How learning works</a>
+    <a href="autograd.html">Autograd</a>
+    <a href="https://github.com/Gedo-man/neuralforge">Code</a>
+    <button class="theme" type="button">Dark</button>
+  </nav></header>
+  <div class="page">
+    <aside class="toc" aria-label="On this page"><ol>
+      <li><a href="#network">The network</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#reproduce">Reproduce it</a></li>
+    </ol></aside>
+    <main id="main">
+      <div class="title">
+        <h1>NeuralForge</h1>
+        <p class="lead">A small deep-learning library written from scratch in Python and NumPy, with every gradient written by hand.</p>
+        <p class="byline">Gedo-man, 2026</p>
+        <p class="links"><a class="button main" href="https://github.com/Gedo-man/neuralforge">Code</a><a class="button" href="#results">Results</a><a class="button" href="learning.html">How learning works</a></p>
+      </div>
+      <section>
+        <h2 id="network">The network</h2>
+        <p>Each cube is one neuron. Each line is one weight, a connection from one neuron to another. This small network learns one example, and the figure repeats the four steps of training.</p>
+        <div class="lab">
+          <div class="view" id="stage"></div>
+          <div class="panel">
+            <div><h3 id="phase"></h3><p id="phase-text"></p></div>
+            <div class="row">
+              <button class="button main" type="button" id="pause">Pause</button>
+              <button class="button" type="button" id="next">Next step</button>
+              <button class="button" type="button" id="restart">Start over</button>
+            </div>
+            <div class="table" style="margin:0"><table>
+              <thead><tr><th class="num">Round</th><th class="num">Output</th><th class="num">Target</th><th class="num">Loss</th></tr></thead>
+              <tbody><tr><td class="num" id="round"></td><td class="num" id="guess"></td><td class="num" id="target"></td><td class="num" id="loss"></td></tr></tbody>
+            </table></div>
+            <p class="note" id="neuron" aria-live="polite"></p>
+          </div>
         </div>
-      </div>
-      <div class="stage" id="stage"></div>
-      <div class="card phase" aria-live="off">
-        <h2 id="phase-title">Forward: make a guess</h2>
-        <p id="phase-text">Numbers flow through the network, layer by layer, and come out as a prediction.</p>
-      </div>
-    </div>
-
-    <section>
-      <h2>Four moves, repeated</h2>
-      <p class="read">The island above plays them in a loop. All of training is these four moves, done thousands of times.</p>
-      <div class="flow">
-        <div class="card"><strong class="fwd">Forward</strong>The network turns an input into a guess.</div>
-        <div class="card"><strong class="err">Compare</strong>One number says how wrong the guess was. It is called the loss.</div>
-        <div class="card"><strong class="bwd">Backward</strong>The loss is traced back, so every weight learns its share of the blame.</div>
-        <div class="card"><strong>Update</strong>Each weight moves a little in the direction that lowers the loss.</div>
-      </div>
-    </section>
-
-    <section class="split">
-      <div>
-        <h2>In code</h2>
-        <p>This is one full training step with the library. It reads like PyTorch on purpose, but everything underneath is plain NumPy that you can open and follow.</p>
-        <p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/nn/linear.py">Linear</a>, <a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/nn/loss.py">loss</a> and <a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/optim/sgd.py">SGD</a> in the source</p>
-      </div>
-      <pre><code>from neuralforge.nn import (
+        <p class="note"><b>Figure 1.</b> The more a cube differs from the background, the further its value is from zero. A thicker line has a larger weight. <span class="fwd">Blue</span> is the forward pass, <span class="bwd">orange</span> is the gradient. Drag to turn it, click a neuron to see its connections.</p>
+      </section>
+      <section>
+        <h2 id="method">Method</h2>
+        <p>A <code>Tensor</code> records how it was computed. Calling <code>backward()</code> walks that record in reverse and applies the chain rule. <a href="autograd.html">Autograd</a> goes through it step by step.</p>
+        <p>One training step with the library:</p>
+        <pre><code>from neuralforge.nn import (
     CrossEntropyLoss, Linear, ReLU, Sequential,
 )
 from neuralforge.optim import SGD
@@ -78,43 +77,55 @@ loss = CrossEntropyLoss()(model(x), labels)  # forward, compare
 optimizer.zero_grad()
 loss.backward()                              # backward
 optimizer.step()                             # update</code></pre>
-    </section>
-
-    <section>
-      <h2>What the library is made of</h2>
-      <div class="cols three">
-        <div class="card"><h3>Tensor</h3><p>An array that remembers how it was made. That memory is what makes <code>backward()</code> possible.</p><p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/tensor.py">tensor.py</a></p></div>
-        <div class="card"><h3>Operations</h3><p>More than 25 building blocks, from addition to convolution. Each has its gradient written by hand.</p><p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/ops.py">ops.py</a></p></div>
-        <div class="card"><h3>Layers</h3><p>Linear, convolution, normalization and attention, all assembled from the operations.</p><p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/nn">nn/</a></p></div>
-        <div class="card"><h3>Optimizers</h3><p>SGD, Adam, AdamW and SAM: four ways to turn a gradient into a step.</p><p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/optim">optim/</a></p></div>
-        <div class="card"><h3>Analysis</h3><p>Tools meant to measure training, such as gradient flow and how sharply the loss curves. Only some are tested.</p><p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/analysis">analysis/</a></p></div>
-        <div class="card"><h3>Tests</h3><p>Most operations have their gradient compared with an estimate made by nudging the inputs. Not everything is covered yet.</p><p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/tests">tests/</a></p></div>
-      </div>
-    </section>
-
-    <section class="split">
-      <div>
-        <h2>Lessons</h2>
-        <div class="cols">
-          <a class="card lesson" href="learning.html"><h3>How learning works</h3><p>Walk down a valley of errors.</p></a>
-          <a class="card lesson" href="autograd.html"><h3>Autograd</h3><p>Follow the blame back through a graph.</p></a>
-          <div class="card lesson later"><h3>Coming next</h3><p>Operations, layers, optimizers, training a network, sharpness, and testing.</p></div>
-        </div>
-      </div>
-      <div>
-        <h2>Where it stands</h2>
-        <ul class="status">
-          <li class="yes">Tested: <code>backward()</code>, and the gradients of most operations, including convolution.</li>
-          <li class="yes">Tested against PyTorch: linear, convolution, pooling, normalization and attention layers, cross-entropy, softmax, a few activations, and the SGD, Adam and AdamW optimizers.</li>
-          <li class="yes">Checked against hand-worked or known values: SAM, the learning-rate schedules and the Hessian tools.</li>
-          <li>Mostly not tested: the other analysis tools, the plots and the data loaders.</li>
-          <li>Optimizer runs on MNIST are saved in the repository. This site does not show them yet.</li>
-          <li>The curvature (Hessian) tools use an approximation, not exact second derivatives.</li>
-          <li>It runs on the CPU only and is far slower than PyTorch. It is made for understanding.</li>
+        <div class="table"><table>
+          <caption><b>Table 1.</b> The parts of the library.</caption>
+          <thead><tr><th>Part</th><th>What it does</th><th>Code</th></tr></thead>
+          <tbody>
+            <tr><td>Tensor</td><td>An array that records how it was made</td><td><a href="https://github.com/Gedo-man/neuralforge/blob/main/neuralforge/tensor.py">tensor.py</a></td></tr>
+            <tr><td>Operations</td><td>More than 25, from addition to convolution, each with its own gradient</td><td><a href="https://github.com/Gedo-man/neuralforge/blob/main/neuralforge/ops.py">ops.py</a></td></tr>
+            <tr><td>Layers</td><td>Linear, convolution, normalization, attention</td><td><a href="https://github.com/Gedo-man/neuralforge/tree/main/neuralforge/nn">nn/</a></td></tr>
+            <tr><td>Optimizers</td><td>SGD, Adam, AdamW, SAM</td><td><a href="https://github.com/Gedo-man/neuralforge/tree/main/neuralforge/optim">optim/</a></td></tr>
+            <tr><td>Analysis</td><td>Hessian eigenvalues, sharpness, gradient flow</td><td><a href="https://github.com/Gedo-man/neuralforge/tree/main/neuralforge/analysis">analysis/</a></td></tr>
+          </tbody>
+        </table></div>
+      </section>
+      <section>
+        <h2 id="results">Results</h2>
+        <h3>Five optimizers on MNIST</h3>
+        <p>One network (784, 256 and 10 neurons, with ReLU) was trained for 10 epochs with each optimizer. The learning rate was chosen from four values on 5,000 validation images. The test set was used once per run, after the last epoch.</p>
+        <figure>
+          <div id="fig-optimizers" data-label="Test accuracy of five optimizers on MNIST"></div>
+          <figcaption><b>Figure 2.</b> Test accuracy on MNIST. Small dots are the five runs, large dots the mean, bars the 95% interval of the mean.</figcaption>
+        </figure>
+        <p>All five means are between 97.7% and 98.2%. SAM has the highest mean, but its interval overlaps those of SGD and momentum. SAM also computes two gradients per step instead of one.</p>
+        <h3>Tests</h3>
+        <ul>
+          <li>The gradients of most operations are compared with a finite-difference estimate.</li>
+          <li>Linear, convolution, pooling, normalization and attention layers, cross-entropy and softmax are compared with PyTorch. So are SGD, Adam and AdamW.</li>
+          <li>SAM, the learning-rate schedules and the Hessian tools are checked against hand-worked or known values.</li>
         </ul>
-      </div>
-    </section>
-  </main>
-  <footer><p>NeuralForge is open source under the <a href="https://github.com/Gedo-man/neuralforge/blob/main/LICENSE">MIT license</a>. The scenes run in your browser and compute their own numbers.</p></footer>
+        <p class="source">Code: <a href="https://github.com/Gedo-man/neuralforge/blob/main/experiments/mnist_optimizers.py">mnist_optimizers.py</a>, <a href="https://github.com/Gedo-man/neuralforge/tree/main/tests">tests/</a></p>
+      </section>
+      <section>
+        <h2 id="limits">Limits</h2>
+        <ul>
+          <li>The other analysis tools, the plots and the data loaders are mostly not tested.</li>
+          <li>The optimizers were compared on one small network and one dataset, with five runs each.</li>
+          <li>The Hessian tools use an approximation, not exact second derivatives.</li>
+          <li>It runs on the CPU only and is far slower than PyTorch.</li>
+        </ul>
+      </section>
+      <section>
+        <h2 id="reproduce">Reproduce it</h2>
+        <pre><code>git clone https://github.com/Gedo-man/neuralforge.git
+cd neuralforge
+python -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -e ".[dev,viz]"
+pytest -q
+python experiments/mnist_optimizers.py</code></pre>
+      </section>
+    </main>
+  </div>
+  <footer><p><a href="https://github.com/Gedo-man/neuralforge/blob/main/LICENSE">MIT license</a>. The numbers in the interactive figures are computed in your browser.</p></footer>
 </body>
 </html>

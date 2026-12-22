@@ -1,203 +1,121 @@
-/** One weight, one valley. The height of the land is the error (2w - 6)^2. */
+/** One weight: the error curve, the slope at the current weight, and the steps taken. */
 import { format } from "./engine.js";
-import { INK, Stage, chance, ease, reducedMotion, stageOrNothing } from "./voxel.js";
 
-const INPUT = 2;
-const ANSWER = 6;
+const $ = (id) => document.getElementById(id);
+const [INPUT, ANSWER, START, MAX, NUDGE] = [2, 6, 0.6, 6, 0.01];
 const guess = (w) => w * INPUT;
 const loss = (w) => (guess(w) - ANSWER) ** 2;
 const slope = (w) => 2 * (guess(w) - ANSWER) * INPUT;
+const rate = () => Number($("lr").value);
+const clamp = (v) => Math.max(0, Math.min(MAX, v));
 
-const $ = (id) => document.getElementById(id);
-const START = 0.6;
-const LAND = 6; // the land covers w from 0 to 6
 let w = START;
 let trail = [];
-let walking = null;
+let timer = null;
+let nudged = false;
 
-/* ---------- the valley ---------- */
-const CELL = 0.4;
-const WIDE = 24;
-const groundX = (v) => (v / LAND - 0.5) * WIDE;
-const groundY = (v) => (loss(v) / loss(0)) * 7.5;
-const host = $("stage");
-let view = null;
-
-stageOrNothing(host, () => {
-  const stage = new Stage(host, { target: [0, 2.6, 0], distance: 40, yaw: 0.22, pitch: 0.32, width: 1.3 });
-  for (let i = 0; i < WIDE / CELL; i++) {
-    const x = -WIDE / 2 + (i + 0.5) * CELL;
-    const v = (x / WIDE + 0.5) * LAND;
-    for (let k = -8; k <= 8; k++) {
-      const z = k * CELL;
-      const path = Math.abs(k) <= 1;
-      const h = Math.max(0.05, groundY(v) + (path ? 0 : (chance(i, k) - 0.35) * 0.35));
-      const high = h / 7.5;
-      const color = path ? (i % 2 ? INK.sand : 0xdcc78d) : high > 0.72 ? INK.snow : high > 0.42 ? (chance(i, k, 2) > 0.5 ? INK.stone : INK.stoneDark) : chance(i, k) > 0.5 ? INK.grass : INK.grassDark;
-      stage.box(x, h - 0.4, z, CELL, 0.4, CELL, color);
-      stage.box(x, -1.4, z, CELL, h + 1, CELL, high > 0.42 ? INK.stoneDark : chance(i, k, 7) > 0.5 ? INK.dirt : INK.dirtDark);
-    }
+function draw() {
+  const host = $("curve");
+  const [W, H, left, right, top, bottom] = [host.clientWidth, 320, 44, 16, 32, 44];
+  if (!W) return;
+  const px = (v) => left + (v / MAX) * (W - left - right);
+  const py = (e) => H - bottom - (e / 40) * (H - top - bottom);
+  const line = (x1, y1, x2, y2, style) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="${style}"/>`;
+  const text = (x, y, s, anchor = "middle") => `<text x="${x}" y="${y}" text-anchor="${anchor}" style="fill:var(--soft)">${s}</text>`;
+  let out = text(left, 18, "Error", "start") + text((left + W - right) / 2, H - 6, "Weight w");
+  for (const e of [0, 10, 20, 30, 40]) out += line(left, py(e), W - right, py(e), "stroke:var(--line)") + text(left - 8, py(e) + 4, e, "end");
+  for (let v = 0; v <= MAX; v++) out += text(px(v), H - bottom + 18, v);
+  const points = Array.from({ length: 121 }, (_, i) => (i / 120) * MAX);
+  out += `<polyline points="${points.map((v) => `${px(v)},${py(loss(v))}`).join(" ")}" style="fill:none;stroke:var(--ink);stroke-width:2"/>`;
+  // the tangent, kept inside the plot
+  const inside = points.filter((v) => Math.abs(v - w) < 0.9 && loss(w) + slope(w) * (v - w) >= 0 && loss(w) + slope(w) * (v - w) <= 40);
+  if (inside.length > 1) {
+    const [a, b] = [inside[0], inside.at(-1)];
+    out += line(px(a), py(loss(w) + slope(w) * (a - w)), px(b), py(loss(w) + slope(w) * (b - w)), "stroke:var(--bwd);stroke-width:2.5");
   }
-  for (const [v, z, c] of [[1.75, -2.4, INK.leaf], [2.35, 2.5, INK.pink], [3.7, -2.6, INK.pink], [4.15, 2.4, INK.leaf], [2.75, -2.7, INK.leaf]]) {
-    const x = groundX(v);
-    const y = groundY(v);
-    stage.box(x, y, z, 0.25, 0.8, 0.25, INK.oak);
-    stage.box(x, y + 0.7, z, 1, 0.7, 1, c);
-    stage.box(x, y + 1.4, z, 0.6, 0.4, 0.6, c);
-  }
-  // a flag at the lowest point
-  stage.box(groundX(3), 0, -0.9, 0.12, 2, 0.12, INK.oak);
-  stage.box(groundX(3) + 0.42, 1.4, -0.9, 0.75, 0.5, 0.08, INK.coral);
-  stage.build();
+  const path = [...trail, w];
+  if (trail.length) out += `<polyline points="${path.map((v) => `${px(v)},${py(loss(v))}`).join(" ")}" style="fill:none;stroke:var(--soft);stroke-dasharray:4 4"/>`;
+  for (const v of trail) out += `<circle cx="${px(v)}" cy="${py(loss(v))}" r="4" style="fill:var(--bg);stroke:var(--ink)"/>`;
+  out += `<circle cx="${px(w)}" cy="${py(loss(w))}" r="7" style="fill:var(--ink);stroke:var(--bg);stroke-width:2"/>`;
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Error against weight w, a curve with its lowest point at w = 3">${out}</svg>`;
+}
 
-  const walker = stage.person(INK.blue);
-  const arrow = [0, 1, 2, 3, 4].map(() => stage.mover(0.3, 0.16, 0.3, INK.gold, { glow: true }));
-  const marks = Array.from({ length: 24 }, () => stage.mover(0.22, 0.22, 0.22, INK.coral, { glow: true }));
-  const here = stage.label("", [0, 0, 0]);
-  view = { at: w, from: w, to: w, start: 0, busy: false, flying: false };
-
-  const place = (time) => {
-    const v = view.at;
-    const x = groundX(v);
-    const y = groundY(v);
-    const hop = view.flying ? Math.sin(view.u * Math.PI) * Math.min(3, 0.3 + Math.abs(view.to - view.from) * 0.7) : 0;
-    walker.position.set(x, y + hop, 0);
-    const stride = view.busy ? Math.sin(time * 14) * 0.13 : 0;
-    walker.legs[0].position.z = stride;
-    walker.legs[1].position.z = -stride;
-    const down = -Math.sign(slope(v));
-    walker.rotation.y = Math.abs(slope(v)) < 0.05 ? 0 : down * 1.2;
-    // gold blocks point downhill, more of them where it is steep
-    const many = Math.min(5, Math.ceil(Math.abs(slope(v)) / 4.5));
-    arrow.forEach((a, i) => {
-      a.visible = !view.busy && i < many && Math.abs(slope(v)) > 0.05;
-      const q = Math.max(0, Math.min(LAND, v + down * (0.24 + i * 0.13)));
-      a.position.set(groundX(q), groundY(q) + 0.2, 0.75);
-    });
-    marks.forEach((m, i) => {
-      const past = trail[trail.length - 1 - i];
-      m.visible = past !== undefined && past >= 0 && past <= LAND;
-      if (m.visible) m.position.set(groundX(past), groundY(past) + 0.12, 1.15);
-    });
-    here.at.set(x, y + hop + 2.35, 0);
-  };
-  stage.onFrame((time) => {
-    if (view.busy) {
-      view.u = Math.min(1, (performance.now() - view.start) / view.long);
-      view.at = view.from + (view.to - view.from) * ease(view.u);
-      if (view.u === 1) view.busy = view.flying = false;
-    }
-    place(time);
-  });
-  view.go = (to, animate) => {
-    const jump = Math.abs(to - view.at);
-    const still = !animate || reducedMotion();
-    Object.assign(view, { from: view.at, to, start: performance.now(), busy: !still, u: 0, flying: jump > 0.9, long: 350 + Math.min(500, jump * 220) });
-    if (still) view.at = to;
-    here.el.innerHTML = `error <b>${format(loss(to))}</b>`;
-  };
-  return stage;
-});
-
-/* ---------- the panel ---------- */
-const rate = () => Number($("lr").value);
-const clampToLand = (v) => Math.max(0, Math.min(LAND, v));
-
-function show({ animate = false, note } = {}) {
+function show(note) {
+  const g = slope(w);
   $("w").value = w;
   $("w-out").textContent = format(w);
   $("lr-out").textContent = format(rate());
   $("guess").textContent = format(guess(w));
   $("loss").textContent = format(loss(w));
-  $("slope").textContent = format(slope(w));
-  const g = slope(w);
+  $("slope").textContent = format(g);
   $("advice").textContent =
     note ??
     (Math.abs(g) < 0.05
-      ? "The ground is flat. This is the bottom, and the guess is right."
-      : `The slope is ${g < 0 ? "negative, so go right" : "positive, so go left"}. Next step: ${format(w)} − ${format(rate())} × ${g < 0 ? `(${format(g)})` : format(g)} = ${format(w - rate() * g)}`);
-  view?.go?.(clampToLand(w), animate);
+      ? "The slope is about zero. This is the lowest error."
+      : `The slope is ${g < 0 ? "negative, so w goes up" : "positive, so w goes down"}. Next step: ${format(w)} − ${format(rate())} × ${g < 0 ? `(${format(g)})` : format(g)} = ${format(w - rate() * g)}`);
+  draw();
   chain();
 }
 
-function takeStep() {
+function step() {
   if (Math.abs(slope(w)) < 0.05) return false;
-  trail.push(w);
   const next = w - rate() * slope(w);
-  if (next < 0 || next > LAND) {
-    w = clampToLand(next);
-    show({ animate: true, note: `That step would land at w = ${format(next)}, off the map. The learning rate is too high, so each jump overshoots more. Lower it and start over.` });
-    return false;
-  }
-  w = next;
-  show({ animate: true });
-  return true;
+  trail.push(w);
+  w = clamp(next);
+  const off = next !== w;
+  show(off ? `That step lands at w = ${format(next)}, outside the chart. The learning rate is too high. Lower it and start over.` : undefined);
+  return !off;
 }
-
-function stopWalking() {
-  clearTimeout(walking);
-  walking = null;
-  $("walk").textContent = "Walk";
+function stop() {
+  clearTimeout(timer);
+  timer = null;
+  $("run").textContent = "Run";
 }
-function walk() {
-  stopWalking();
-  $("walk").textContent = "Stop";
-  const next = () => {
-    if (!takeStep()) return stopWalking();
-    walking = setTimeout(next, reducedMotion() ? 300 : 800);
-  };
-  walking = setTimeout(next, 0);
+function run() {
+  $("run").textContent = "Stop";
+  timer = setTimeout(() => (step() ? run() : stop()), 500);
 }
 function reset() {
-  stopWalking();
+  stop();
   w = START;
   trail = [];
   show();
 }
 
 $("w").addEventListener("input", (e) => {
-  stopWalking();
+  stop();
   w = Number(e.target.value);
   trail = [];
   show();
 });
 $("lr").addEventListener("input", () => show());
-$("step").addEventListener("click", () => {
-  stopWalking();
-  takeStep();
-});
-$("walk").addEventListener("click", () => (walking ? stopWalking() : walk()));
+$("step").addEventListener("click", () => (stop(), step()));
+$("run").addEventListener("click", () => (timer ? stop() : run()));
 $("reset").addEventListener("click", reset);
-for (const button of document.querySelectorAll("[data-rate]")) {
+for (const button of document.querySelectorAll("[data-rate]"))
   button.addEventListener("click", () => {
     reset();
     $("lr").value = button.dataset.rate;
     show();
-    host.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
-    walk();
+    $("curve").scrollIntoView({ block: "center" });
+    run();
   });
-}
 
-/* ---------- the chain rule ---------- */
-const NUDGE = 0.01;
-let nudged = false;
-const signed = (n) => `${n > 0 ? "+" : ""}${format(n)}`;
-
+/* the chain rule */
 function chain() {
   const v = w + (nudged ? NUDGE : 0);
   const outer = 2 * (guess(w) - ANSWER);
   const fine = (n) => n.toFixed(4).replace("-", "−");
+  const plus = (n, f) => (nudged ? `${n > 0 ? "+" : ""}${f(n)}` : "");
   $("c-w").textContent = format(v);
   $("c-p").textContent = format(guess(v));
   $("c-l").textContent = format(loss(v));
-  $("c-dw").textContent = nudged ? signed(NUDGE) : "";
-  $("c-dp").textContent = nudged ? signed(guess(v) - guess(w)) : "";
-  $("c-dl").textContent = nudged ? `${loss(v) > loss(w) ? "+" : ""}${fine(loss(v) - loss(w))}` : "";
-  $("c-rate").textContent = `passes on 2 × (guess − 6) = ×${format(outer)}`;
-  $("nudge").textContent = nudged ? "Undo the nudge" : "Nudge w by 0.01";
-  $("nudge").setAttribute("aria-pressed", nudged);
-  const product = `Slope: 2 × ${outer < 0 ? `(${format(outer)})` : format(outer)} = ${format(slope(w))}.`;
-  $("chain").textContent = nudged ? `${product} Predicted change: ${fine(slope(w) * NUDGE)}. Real change: ${fine(loss(v) - loss(w))}.` : product;
+  $("c-dw").textContent = plus(v - w, format);
+  $("c-dp").textContent = plus(guess(v) - guess(w), format);
+  $("c-dl").textContent = plus(loss(v) - loss(w), fine);
+  $("c-rate").textContent = `× ${format(outer)}`;
+  $("nudge").textContent = nudged ? "Undo" : "Raise w by 0.01";
+  $("chain").textContent = `Slope: 2 × ${outer < 0 ? `(${format(outer)})` : format(outer)} = ${format(slope(w))}.${nudged ? ` Predicted change: ${fine(slope(w) * NUDGE)}. Real change: ${fine(loss(v) - loss(w))}.` : ""}`;
 }
 $("nudge").addEventListener("click", () => {
   nudged = !nudged;
@@ -205,3 +123,4 @@ $("nudge").addEventListener("click", () => {
 });
 
 show();
+new ResizeObserver(draw).observe($("curve").parentElement);

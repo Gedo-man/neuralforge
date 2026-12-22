@@ -3,119 +3,117 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Autograd, step by step · NeuralForge</title>
-  <meta name="description" content="Step through backward() on a 3D computation graph and see why the order matters.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%23ff7048' d='M2 2h6v6H2z'/><path fill='%23f5c13d' d='M0 0h6v6H0z'/></svg>">
-  <script>
-    (() => {
-      let theme;
-      try { theme = localStorage.getItem("neuralforge-theme"); } catch {}
-      document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Jersey+20&display=swap">
-  <link rel="stylesheet" href="css/site.css">
-  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
-  <script type="module" src="js/page.js"></script>
+  <title>Autograd · NeuralForge</title>
+  <meta name="description" content="How backward() computes every gradient, one step at a time.">
+  <!-- always light, unless the visitor has pressed the Dark button -->
+  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || "light";</script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="site.css">
+  <script type="module" src="site.js"></script>
   <script type="module" src="js/autograd.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the content</a>
-  <header class="top">
-    <nav aria-label="Main">
-      <a class="brand" href="index.html">NeuralForge</a>
-      <button class="btn small" type="button" data-theme-button>Night</button>
-      <a href="index.html">Home</a>
-      <a href="learning.html">How learning works</a>
-      <a href="autograd.html" aria-current="page">Autograd</a>
-      <a href="https://github.com/Gedo-man/neuralforge">Code</a>
-    </nav>
-  </header>
-  <main id="main">
-    <section>
-      <h1>Autograd: following the blame</h1>
-      <p class="lead read" style="margin-top:1rem">Every result remembers what it was made from. To find each input's share of the blame, walk that memory backwards.</p>
-      <p class="read">Three small operations are enough to see everything: <code>a = x * x</code>, then <code>b = a + x</code>, then <code>y = a * b</code>. <span class="fwd">Blue</span> parcels carry values forward. <span class="bwd">Gold</span> parcels carry gradients back.</p>
-      <div class="lab">
-        <div class="world" id="stage"></div>
-        <div class="panel">
-          <div class="say-step" aria-live="polite">
-            <p class="soft" id="count"></p>
-            <h2 id="title" style="font-size:1.75rem;margin-bottom:.4rem"></h2>
-            <p id="text"></p>
+  <header class="top"><nav aria-label="Pages">
+    <a class="brand" href="index.html">NeuralForge</a>
+    <a href="index.html">Overview</a>
+    <a href="learning.html">How learning works</a>
+    <a href="autograd.html" aria-current="page">Autograd</a>
+    <a href="https://github.com/Gedo-man/neuralforge">Code</a>
+    <button class="theme" type="button">Dark</button>
+  </nav></header>
+  <div class="page">
+    <aside class="toc" aria-label="On this page"><ol>
+      <li><a href="#example">A worked example</a></li>
+      <li><a href="#rules">Two rules</a></li>
+      <li><a href="#order">The order</a></li>
+      <li><a href="#stack-or-recursion">Stack or recursion</a></li>
+      <li><a href="#questions">Questions</a></li>
+    </ol></aside>
+    <main id="main">
+      <div class="title">
+        <h1>Autograd</h1>
+        <p class="lead">Every result records what it was made from. Walking that record backwards gives the gradient of every input.</p>
+      </div>
+      <section>
+        <h2 id="example">A worked example</h2>
+        <p>Three operations are enough: <code>a = x * x</code>, then <code>b = a + x</code>, then <code>y = a * b</code>. <span class="fwd">Blue</span> numbers are values going forward. <span class="bwd">Orange</span> numbers are gradients going back.</p>
+        <div class="lab">
+          <div class="view" id="graph"></div>
+          <div class="panel">
+            <div class="say" aria-live="polite">
+              <p class="note" id="count"></p>
+              <h3 id="title"></h3>
+              <p id="text"></p>
+            </div>
+            <div class="row">
+              <button class="button" type="button" id="back">Back</button>
+              <button class="button main" type="button" id="forward">Next step</button>
+              <button class="button" type="button" id="play">Play</button>
+            </div>
+            <table>
+              <thead><tr><th>Node</th><th class="num">Value</th><th class="num">Gradient so far</th></tr></thead>
+              <tbody id="table"></tbody>
+            </table>
+            <div class="pair">
+              <label class="control"><span>Input x <output id="x-out"></output></span><input id="x" type="range" min="-4" max="5" step="1" value="3"></label>
+              <label><input type="checkbox" id="wrong"> Wrong order: run <b>a</b> before <b>b</b></label>
+            </div>
           </div>
-          <div class="row">
-            <button class="btn" type="button" id="back">Back</button>
-            <button class="btn main" type="button" id="forward">Next step</button>
-            <button class="btn" type="button" id="play">Play</button>
-          </div>
-          <table>
-            <thead><tr><th>Block</th><th class="num">Value</th><th class="num">Gradient so far</th></tr></thead>
-            <tbody id="table"></tbody>
-          </table>
-          <label class="control"><span>Input x <output id="x-out"></output></span><input id="x" type="range" min="-4" max="5" step="1" value="3"></label>
-          <label class="check"><input type="checkbox" id="wrong"><span>Break it: let <b>a</b> run before <b>b</b></span></label>
         </div>
-      </div>
-    </section>
-
-    <section class="split">
-      <div>
-        <h2>Two rules do all the work</h2>
+        <p class="note"><b>Figure 1.</b> The graph of the three operations.</p>
+      </section>
+      <section>
+        <h2 id="rules">Two rules</h2>
         <p>Each operation only knows how to pass a gradient to its own inputs.</p>
-        <div class="scroll"><table>
-          <tr><th>Operation</th><th>Sends back</th><th>Because</th></tr>
-          <tr><td><code>p + q</code></td><td>The gradient, unchanged, to both</td><td>Raise either input by 1 and the sum rises by 1</td></tr>
-          <tr><td><code>p * q</code></td><td>The gradient × the <em>other</em> input</td><td>Raise p by 1 and the product rises by q</td></tr>
+        <div class="table"><table>
+          <caption><b>Table 1.</b> What addition and multiplication send back.</caption>
+          <thead><tr><th>Operation</th><th>Sends back</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td><code>p + q</code></td><td>The gradient, unchanged, to both</td><td>Raising either input by 1 raises the sum by 1</td></tr>
+            <tr><td><code>p * q</code></td><td>The gradient × the other input</td><td>Raising p by 1 raises the product by q</td></tr>
+          </tbody>
         </table></div>
-        <p style="margin-top:1rem">When a block receives several parcels, they are <b>added</b>. The input x reaches y by several routes, and every route counts.</p>
-        <p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/ops.py#L36-L77">add and mul in ops.py</a></p>
-      </div>
-      <pre><code>def _backward():
+        <p>When a node receives several gradients, they are <b>added</b>. The input x reaches y by several routes, and every route counts.</p>
+        <pre><code>def _backward():
     if a.requires_grad:
         g = _unbroadcast(out.grad * b.data, a.shape)
         a.grad = g if a.grad is None else a.grad + g
     if b.requires_grad:
         g = _unbroadcast(out.grad * a.data, b.shape)
         b.grad = g if b.grad is None else b.grad + g</code></pre>
-    </section>
-
-    <section>
-      <h2>Finding the right order</h2>
-      <p class="read">A block may only pass its gradient on after everything that used it has run. So the engine first lists every block after its inputs, then reads that list in reverse. It keeps a to-do stack: always finish the inputs of the top block before the block itself.</p>
-      <div class="split">
-        <div>
-          <pre id="sort-code"><code><span data-line="start">stack = [(self, iter(self._parents))]</span><span>while stack:</span><span>    tensor, parents = stack[-1]</span><span>    for parent in parents:</span><span>        if id(parent) not in visited:</span><span>            visited.add(id(parent))</span><span data-line="open">            stack.append((parent, iter(parent._parents)))</span><span>            break</span><span>    else:</span><span data-line="list">        topo.append(tensor)</span><span>        stack.pop()</span></code></pre>
-          <p class="source" style="margin-top:.7rem"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/tensor.py#L77-L109">Tensor.backward in tensor.py</a></p>
-        </div>
-        <div>
+        <p class="source">Code: <a href="https://github.com/Gedo-man/neuralforge/blob/main/neuralforge/ops.py#L36-L77">add and mul in ops.py</a></p>
+      </section>
+      <section>
+        <h2 id="order">The order</h2>
+        <p>A node may only pass its gradient on after everything that used it has run. So the engine lists every node after its inputs, then reads that list in reverse. It uses a stack, and finishes the inputs of the top node before the node itself.</p>
+        <pre id="sort-code"><code><span data-line="start">stack = [(self, iter(self._parents))]</span><span>while stack:</span><span>    tensor, parents = stack[-1]</span><span>    for parent in parents:</span><span>        if id(parent) not in visited:</span><span>            visited.add(id(parent))</span><span data-line="open">            stack.append((parent, iter(parent._parents)))</span><span>            break</span><span>    else:</span><span data-line="list">        topo.append(tensor)</span><span>        stack.pop()</span></code></pre>
+        <p class="source">Code: <a href="https://github.com/Gedo-man/neuralforge/blob/main/neuralforge/tensor.py#L77-L109">Tensor.backward in tensor.py</a></p>
+        <div class="lab"><div class="panel">
           <div class="bins">
-            <div><h3>To-do stack</h3><div class="bin" id="stack"></div></div>
-            <div><h3>Finished list</h3><div class="bin done" id="list"></div></div>
+            <div><p>Stack</p><div class="bin" id="stack"></div></div>
+            <div><p>Finished list</p><div class="bin" id="list"></div></div>
           </div>
-          <p id="sort-text" aria-live="polite" style="min-height:3.4rem;margin:.9rem 0"></p>
-          <div class="row"><button class="btn main" type="button" id="sort-next">Next move</button><button class="btn" type="button" id="sort-reset">Start over</button></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="split">
-      <div>
-        <h2>Why a stack and not recursion?</h2>
-        <p>"Finish my inputs first" sounds like a function that calls itself, and the first version was written that way. But every unfinished call stays open, and Python stops at about 1,000 open calls. A graph a few thousand operations deep crashed it.</p>
-        <p>An ordinary list has no such limit. The gradients are the same, and a test now runs a chain five times deeper than Python's limit.</p>
-        <p class="source"><a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/tests/test_backward.py">test_backward.py</a> · <a href="https://github.com/Gedo-man/neuralforge/blob/main/docs/BACKWARD.md">The longer written version</a></p>
-      </div>
-      <div>
-        <h2>Check yourself</h2>
-        <details><summary>Why does a sum send the same number to both inputs?</summary><p>Raising either input by some amount raises the sum by exactly that amount, so both carry equal blame.</p></details>
-        <details><summary>With x = 3, what would x receive if gradients were overwritten, not added?</summary><p>27. Block a would keep only the last value sent to it, 9. It would then send 9 × 3 = 27 to x twice, and x would keep only one of them.</p></details>
-        <details><summary>Change the middle step to b = a × x. What is the gradient of x at 3?</summary><p>Now y = x² × x³ = x⁵, so the slope is 5x⁴ = 405.</p></details>
-      </div>
-    </section>
-    <section><div class="next"><a class="btn" href="learning.html">Back: How learning works</a><a class="btn main" href="index.html">All lessons</a></div></section>
-  </main>
-  <footer><p>NeuralForge is open source under the <a href="https://github.com/Gedo-man/neuralforge/blob/main/LICENSE">MIT license</a>. The scenes run in your browser and compute their own numbers.</p></footer>
+          <p id="sort-text" aria-live="polite" style="min-height:3rem"></p>
+          <div class="row"><button class="button main" type="button" id="sort-next">Next</button><button class="button" type="button" id="sort-reset">Start over</button></div>
+        </div></div>
+        <p class="note"><b>Figure 2.</b> The same loop on the example. The highlighted line of code is the one that just ran.</p>
+      </section>
+      <section>
+        <h2 id="stack-or-recursion">Stack or recursion</h2>
+        <p>The first version used a function that calls itself. Python stops at about 1,000 open calls, so a graph a few thousand operations deep crashed it. A list has no such limit, and the gradients are the same. A test runs a chain five times deeper than Python's limit.</p>
+        <p class="source">Code: <a href="https://github.com/Gedo-man/neuralforge/blob/main/tests/test_backward.py">test_backward.py</a>. Longer explanation: <a href="https://github.com/Gedo-man/neuralforge/blob/main/docs/BACKWARD.md">BACKWARD.md</a></p>
+      </section>
+      <section>
+        <h2 id="questions">Questions</h2>
+        <details><summary>Why does a sum send the same number to both inputs?</summary><p>Raising either input by some amount raises the sum by exactly that amount.</p></details>
+        <details><summary>With x = 3, what would x receive if gradients were overwritten, not added?</summary><p>27. Node a would keep only the last value sent to it, 9. It would then send 9 × 3 = 27 to x twice, and x would keep only one of them.</p></details>
+        <details><summary>If the middle step were b = a × x, what is the gradient of x at 3?</summary><p>Then y = x² × x³ = x⁵, so the slope is 5x⁴ = 405.</p></details>
+        <p class="next"><a class="button" href="learning.html">Back: How learning works</a><a class="button" href="index.html">Overview</a></p>
+      </section>
+    </main>
+  </div>
+  <footer><p><a href="https://github.com/Gedo-man/neuralforge/blob/main/LICENSE">MIT license</a>. The numbers in the interactive figures are computed in your browser.</p></footer>
 </body>
 </html>

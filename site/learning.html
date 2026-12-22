@@ -4,100 +4,103 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How learning works · NeuralForge</title>
-  <meta name="description" content="Loss, gradient, learning rate and the chain rule, as a valley you can walk down.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%23ff7048' d='M2 2h6v6H2z'/><path fill='%23f5c13d' d='M0 0h6v6H0z'/></svg>">
-  <script>
-    (() => {
-      let theme;
-      try { theme = localStorage.getItem("neuralforge-theme"); } catch {}
-      document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Jersey+20&display=swap">
-  <link rel="stylesheet" href="css/site.css">
-  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
-  <script type="module" src="js/page.js"></script>
+  <meta name="description" content="Loss, gradient, learning rate and the chain rule, shown with one weight.">
+  <!-- always light, unless the visitor has pressed the Dark button -->
+  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || "light";</script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="site.css">
+  <script type="module" src="site.js"></script>
   <script type="module" src="js/learning.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the content</a>
-  <header class="top">
-    <nav aria-label="Main">
-      <a class="brand" href="index.html">NeuralForge</a>
-      <button class="btn small" type="button" data-theme-button>Night</button>
-      <a href="index.html">Home</a>
-      <a href="learning.html" aria-current="page">How learning works</a>
-      <a href="autograd.html">Autograd</a>
-      <a href="https://github.com/Gedo-man/neuralforge">Code</a>
-    </nav>
-  </header>
-  <main id="main">
-    <section>
-      <h1>How learning works</h1>
-      <p class="lead read" style="margin-top:1rem">Learning is walking downhill in the fog. You cannot see the bottom, but you can feel which way the ground slopes.</p>
-      <p class="read">Here is the smallest possible network. It has one weight, <b>w</b>, and it predicts by multiplying: guess = w × 2. The right answer is 6. Every position on this land is a value of w, and the height of the ground is the error at that value.</p>
-      <div class="lab">
-        <div class="world" id="stage"></div>
-        <div class="panel">
-          <label class="control"><span>Weight w <output id="w-out"></output></span><input id="w" type="range" min="0" max="6" step="0.01" value="0.6"></label>
-          <label class="control"><span>Learning rate <output id="lr-out"></output></span><input id="lr" type="range" min="0.01" max="0.28" step="0.01" value="0.04"></label>
-          <div class="row">
-            <button class="btn main" type="button" id="step">Take a step</button>
-            <button class="btn" type="button" id="walk">Walk</button>
-            <button class="btn" type="button" id="reset">Start over</button>
+  <header class="top"><nav aria-label="Pages">
+    <a class="brand" href="index.html">NeuralForge</a>
+    <a href="index.html">Overview</a>
+    <a href="learning.html" aria-current="page">How learning works</a>
+    <a href="autograd.html">Autograd</a>
+    <a href="https://github.com/Gedo-man/neuralforge">Code</a>
+    <button class="theme" type="button">Dark</button>
+  </nav></header>
+  <div class="page">
+    <aside class="toc" aria-label="On this page"><ol>
+      <li><a href="#one">One weight</a></li>
+      <li><a href="#gradient">The gradient</a></li>
+      <li><a href="#rate">The learning rate</a></li>
+      <li><a href="#chain-rule">The chain rule</a></li>
+    </ol></aside>
+    <main id="main">
+      <div class="title">
+        <h1>How learning works</h1>
+        <p class="lead">Training changes the weights so that the error gets smaller. The gradient says which way to change them.</p>
+      </div>
+      <section>
+        <h2 id="one">One weight</h2>
+        <p>The smallest possible network has one weight, <b>w</b>. It predicts by multiplying: guess = w × 2. The right answer is 6. The curve shows the error for every value of w.</p>
+        <div class="lab">
+          <div class="view" id="curve"></div>
+          <div class="panel">
+            <div class="pair">
+              <label class="control"><span>Weight w <output id="w-out"></output></span><input id="w" type="range" min="0" max="6" step="0.01" value="0.6"></label>
+              <label class="control"><span>Learning rate <output id="lr-out"></output></span><input id="lr" type="range" min="0.01" max="0.28" step="0.01" value="0.04"></label>
+            </div>
+            <div class="row">
+              <button class="button main" type="button" id="step">Take a step</button>
+              <button class="button" type="button" id="run">Run</button>
+              <button class="button" type="button" id="reset">Start over</button>
+            </div>
+            <table><tbody>
+              <tr><td>Guess, w × 2</td><td class="num" id="guess"></td></tr>
+              <tr><td>Error, (guess − 6)²</td><td class="num" id="loss"></td></tr>
+              <tr><td class="bwd">Slope (the gradient)</td><td class="num" id="slope"></td></tr>
+            </tbody></table>
+            <p id="advice" aria-live="polite"></p>
           </div>
-          <table>
-            <tr><td>Guess, w × 2</td><td class="num" id="guess"></td></tr>
-            <tr><td>Error, (guess − 6)²</td><td class="num" id="loss"></td></tr>
-            <tr><td class="bwd">Slope here (the gradient)</td><td class="num" id="slope"></td></tr>
-          </table>
-          <p id="advice" aria-live="polite"></p>
         </div>
-      </div>
-      <p class="soft" style="margin-top:.7rem">Drag the scene to look around. The heights come straight from the error formula, scaled to fit.</p>
-    </section>
-
-    <section class="split">
-      <div>
-        <h2>The gradient is a slope</h2>
-        <p>The gradient answers one question: if I nudge this weight up a little, how fast does the error change?</p>
-        <p>Negative means the error falls as w grows, so go right. Positive means it rises, so go left. Close to zero means the ground is flat: here, that is the bottom.</p>
-        <p>One rule covers every case. Move against the gradient:</p>
+        <p class="note"><b>Figure 1.</b> The large dot is the current weight, the open dots are earlier steps, and the <span class="bwd">orange</span> line is the slope.</p>
+      </section>
+      <section>
+        <h2 id="gradient">The gradient</h2>
+        <p>The gradient says how fast the error changes when the weight goes up a little. Negative means the error falls as w grows, so w should go up. Positive means it rises, so w should go down. Near zero, the curve is flat. Here that is the lowest point.</p>
+        <p>One rule covers every case: move against the gradient.</p>
         <pre><code>w = w - learning_rate * gradient</code></pre>
-        <p class="source" style="margin-top:.8rem">That line is the heart of <a href="https://github.com/Gedo-man/neuralforge/blob/04e8b58/neuralforge/optim/sgd.py">sgd.py</a>.</p>
-      </div>
-      <div>
-        <h2>How big a step?</h2>
-        <p>The learning rate sets the step size. Try these on the land above:</p>
-        <div class="scroll"><table>
-          <tr><th class="num">Rate</th><th>What you will see</th><th></th></tr>
-          <tr><td class="num">0.02</td><td>Safe, but slow</td><td><button class="btn small" type="button" data-rate="0.02">Try</button></td></tr>
-          <tr><td class="num">0.12</td><td>Almost straight to the bottom</td><td><button class="btn small" type="button" data-rate="0.12">Try</button></td></tr>
-          <tr><td class="num">0.23</td><td>Jumps from side to side, but settles</td><td><button class="btn small" type="button" data-rate="0.23">Try</button></td></tr>
-          <tr><td class="num">0.26</td><td>Each jump lands higher than the last</td><td><button class="btn small" type="button" data-rate="0.26">Try</button></td></tr>
+        <p class="source">Code: <a href="https://github.com/Gedo-man/neuralforge/blob/main/neuralforge/optim/sgd.py">sgd.py</a></p>
+      </section>
+      <section>
+        <h2 id="rate">The learning rate</h2>
+        <p>The learning rate sets the size of the step. These values are for this one curve. Real networks need their own.</p>
+        <div class="table"><table>
+          <caption><b>Table 1.</b> Four learning rates on the curve above.</caption>
+          <thead><tr><th>Rate</th><th>What happens</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>0.02</td><td>Slow</td><td class="num"><button class="button" type="button" data-rate="0.02">Try 0.02</button></td></tr>
+            <tr><td>0.12</td><td>Almost straight to the lowest point</td><td class="num"><button class="button" type="button" data-rate="0.12">Try 0.12</button></td></tr>
+            <tr><td>0.23</td><td>Jumps from side to side, but settles</td><td class="num"><button class="button" type="button" data-rate="0.23">Try 0.23</button></td></tr>
+            <tr><td>0.26</td><td>Each jump lands higher than the last</td><td class="num"><button class="button" type="button" data-rate="0.26">Try 0.26</button></td></tr>
+          </tbody>
         </table></div>
-        <p style="margin-top:.8rem">These numbers belong to this one valley. Real networks need their own.</p>
-      </div>
-    </section>
-
-    <section>
-      <h2>Where does the slope come from?</h2>
-      <p class="read">The error is made in two moves, so the slope is worked out in two moves as well. Each move only knows how strongly it passes a change along. Multiply those strengths together and you have the whole effect. This is the <b>chain rule</b>.</p>
-      <div class="flow">
-        <div class="card">weight<strong id="c-w"></strong><span class="fwd" id="c-dw"></span></div>
-        <div class="card">guess = w × 2<strong id="c-p"></strong><span class="fwd" id="c-dp"></span><br><span class="bwd">passes on ×2</span></div>
-        <div class="card">error = (guess − 6)²<strong id="c-l"></strong><span class="fwd" id="c-dl"></span><br><span class="bwd" id="c-rate"></span></div>
-      </div>
-      <div class="row" style="margin:1.2rem 0">
-        <button class="btn main" type="button" id="nudge" aria-pressed="false">Nudge w by 0.01</button>
-        <span id="chain" aria-live="polite"></span>
-      </div>
-      <p class="read">The predicted change and the real change are close, but not equal. The slope is only exact for an infinitely small nudge, because the ground curves.</p>
-      <p class="read">A real network has thousands of weights and a long chain of moves. Doing this by hand is hopeless, which is why the next lesson exists.</p>
-      <div class="next" style="margin-top:2rem"><a class="btn" href="index.html">Home</a><a class="btn main" href="autograd.html">Next: Autograd</a></div>
-    </section>
-  </main>
-  <footer><p>NeuralForge is open source under the <a href="https://github.com/Gedo-man/neuralforge/blob/main/LICENSE">MIT license</a>. The scenes run in your browser and compute their own numbers.</p></footer>
+      </section>
+      <section>
+        <h2 id="chain-rule">The chain rule</h2>
+        <p>The error is computed in two steps, so the slope is too. Each step multiplies a change by some amount. Multiplying those amounts gives the slope of the whole. This is the <b>chain rule</b>.</p>
+        <div class="table"><table>
+          <caption><b>Table 2.</b> How a change in w reaches the error.</caption>
+          <thead><tr><th>Step</th><th class="num">Value</th><th class="num">Change</th><th class="num">Multiplies a change by</th></tr></thead>
+          <tbody>
+            <tr><td>w</td><td class="num" id="c-w"></td><td class="num fwd" id="c-dw"></td><td class="num"></td></tr>
+            <tr><td>guess = w × 2</td><td class="num" id="c-p"></td><td class="num fwd" id="c-dp"></td><td class="num bwd">× 2</td></tr>
+            <tr><td>error = (guess − 6)²</td><td class="num" id="c-l"></td><td class="num fwd" id="c-dl"></td><td class="num bwd" id="c-rate"></td></tr>
+          </tbody>
+        </table></div>
+        <p class="row"><button class="button" type="button" id="nudge">Raise w by 0.01</button></p>
+        <p id="chain" aria-live="polite"></p>
+        <p>The predicted and the real change are close, but not equal, because the error is a curve and the slope is a straight line.</p>
+        <p>A real network has thousands of weights and many more steps. Computing the slopes automatically is called autograd.</p>
+        <p class="next"><a class="button" href="index.html">Overview</a><a class="button main" href="autograd.html">Next: Autograd</a></p>
+      </section>
+    </main>
+  </div>
+  <footer><p><a href="https://github.com/Gedo-man/neuralforge/blob/main/LICENSE">MIT license</a>. The numbers in the interactive figures are computed in your browser.</p></footer>
 </body>
 </html>
