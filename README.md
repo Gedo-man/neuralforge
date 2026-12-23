@@ -1,7 +1,5 @@
 # NeuralForge
 
-**Live website:** https://gedo-man.github.io/neuralforge/
-
 A reverse-mode automatic differentiation engine and a small neural-network library, written from scratch in Python and NumPy.
 
 It does what `loss.backward()` does in PyTorch, with every gradient derived by hand, so the whole training stack can be read and checked line by line.

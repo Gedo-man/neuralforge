@@ -9,7 +9,7 @@ Protocol
   - The top Hessian eigenvalue is measured at the end on 2,000 training images.
 
 Writes results/mnist_tuning.csv, results/mnist_epochs.csv and results/mnist_runs.csv,
-and the weights of one run to results/mnist_weights.bin (used by the website's demo).
+and the weights of one run to results/mnist_weights.bin (used by the project site).
 
 Usage: python experiments/mnist_optimizers.py [--workers 10]
 """
