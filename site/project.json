@@ -2,32 +2,32 @@
   "slug": "neuralforge",
   "name": "NeuralForge",
   "title": "A deep-learning library from scratch",
-  "summary": "A small deep-learning library in Python and NumPy, with every gradient written by hand. It does what loss.backward() does in PyTorch.",
-  "result": "On MNIST, five optimizers reached mean test accuracies of 97.7% to 98.2%.",
+  "summary": "Libraries like PyTorch work out how to change every weight in a network with one call, loss.backward(). NeuralForge rebuilds that in Python and NumPy, with every gradient written by hand, so each step of training can be read and checked.",
+  "result": "Five optimizers reached 97.7% to 98.2% mean test accuracy on MNIST, 5 runs each.",
   "links": {
     "code": "https://github.com/Gedo-man/neuralforge",
     "site": "https://gedo-man.github.io/neuralforge/"
   },
   "skills": [
-    "Python",
-    "NumPy",
     "Autograd",
+    "NumPy",
     "Backpropagation",
-    "Optimizers"
+    "Optimizers",
+    "Python"
   ],
   "date": "2026",
   "sections": [
     {
       "title": "How it works",
-      "body": "Each tensor records how it was computed. Calling backward() walks that record in reverse and applies the chain rule."
+      "body": "Each tensor records how it was computed. Calling backward() walks that record in reverse and applies the chain rule. On top of this sit the usual parts: linear, convolution and attention layers, and the optimizers SGD, Adam, AdamW and SAM."
     },
     {
       "title": "Measured",
-      "body": "Most gradients match finite differences, and the main layers and optimizers match PyTorch. Each optimizer was trained five times on MNIST."
+      "body": "Most hand-written gradients are checked against a numerical estimate, and the main layers and optimizers against PyTorch. One small network was then trained on MNIST, a set of handwritten digits. SAM had the highest mean, but its lead over SGD is within the noise."
     },
     {
       "title": "Not solved yet",
-      "body": "It runs on the CPU only and is far slower than PyTorch. Most of the plots, data loaders and extra analysis tools are not tested."
+      "body": "It runs on the CPU only and is far slower than PyTorch. Most of the plots, data loaders and extra analysis tools are not tested. The optimizers were compared on one small network and one dataset."
     }
   ],
   "cover": {
